@@ -23,7 +23,7 @@ const PORT =
 const DIST = path.resolve(root, 'Client/dist');
 
 /*
- * Serves the built remote and the editor's API. Ki.CL proxies `/moonshot` here
+ * Serves the built remote and the editor's API. Ki.CL proxies here, without its own prefix
  * like it does `/design`.
  */
 
@@ -40,24 +40,24 @@ app.get('/health', async (_request, response) => {
   response.status(503).json({ status: 'unavailable' });
 });
 
-app.get('/moonshot/api/rules', (_request, response) => {
+app.get('/api/rules', (_request, response) => {
   response.json(RULES);
 });
 
 app.use(
-  '/moonshot/api/reviews',
+  '/api/reviews',
   // JSON escapes stretch the text, so the body limit leaves room above it.
   express.json({ limit: MAX_LENGTH * 4 }),
   reviews(store)
 );
 
 // Module Federation hosts look for @mf-types.zip by default.
-app.get('/moonshot/@mf-types.zip', (_request, response) => {
+app.get('/client/@mf-types.zip', (_request, response) => {
   response.sendFile(`${DIST}/@mf-types.zip`);
 });
 
 app.use(
-  '/moonshot',
+  '/client',
   precompressed(DIST),
   express.static(DIST, {
     setHeaders(response, file) {
@@ -74,5 +74,5 @@ app.use(
 );
 
 app.listen(PORT, () => {
-  console.log(`Moonshot on http://localhost:${PORT}/moonshot/remoteEntry.js`);
+  console.log(`Moonshot on http://localhost:${PORT}/client/remoteEntry.js`);
 });

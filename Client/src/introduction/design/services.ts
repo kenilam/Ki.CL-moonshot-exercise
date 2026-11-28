@@ -34,7 +34,7 @@ const services = (t: TFunction<'moonshot'>): DiagramSpec => {
       },
       {
         title: t('diagram.services.node', { context: 'design' }),
-        lines: ['/design'],
+        lines: ['/client'],
         x: SERVICES,
         y: 20,
         w: W,
@@ -50,7 +50,7 @@ const services = (t: TFunction<'moonshot'>): DiagramSpec => {
       },
       {
         title: t('diagram.services.node', { context: 'moonshot' }),
-        lines: ['/moonshot/api'],
+        lines: ['/api'],
         x: SERVICES,
         y: 250,
         w: W,

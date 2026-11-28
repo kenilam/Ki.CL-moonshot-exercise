@@ -1,6 +1,6 @@
 # Moonshot image for Cloud Run, built the same way as the design system's.
 #
-# Serves the built remote at /moonshot and the review API at /moonshot/api.
+# Serves the built remote at /client and the review API at /api.
 # Ki.CL's server is the only caller: the service has no public invoker.
 
 FROM node:24-slim

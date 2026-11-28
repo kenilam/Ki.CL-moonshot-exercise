@@ -12,8 +12,11 @@ import { SESSION_ENDED } from 'moonshot/constants';
 // Hooks
 import type { TFunction } from 'design/hooks';
 
-/** Same origin: Ki.CL, or the standalone dev server, proxies it to `Server/`. */
-const BASE = '/moonshot/api';
+// Beside the remote's own files, two levels above its chunks; the standalone dev server proxies `/api`.
+const RELATIVE = '../../api';
+const BASE = import.meta.env.DEV
+  ? '/api'
+  : new URL(RELATIVE, import.meta.url).href;
 
 /** A request the server refused, with what it answered: null when that wasn't JSON. */
 class ApiError extends Error {

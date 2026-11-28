@@ -1,7 +1,7 @@
 import React from 'react';
 
 // Routes
-import { Navigate, Route, Router } from 'design/router';
+import { Route, Router } from 'design/router';
 
 // Hooks
 import { useResponsive } from 'design/hooks';
@@ -17,9 +17,6 @@ import { Portfolio } from './portfolio';
 import { Compose } from 'moonshot/compose';
 import { Introduction } from 'moonshot/introduction';
 import { Review } from 'moonshot/review';
-
-// Constants
-import { PATH } from 'moonshot/constants';
 
 /*
  * Stands in for Ki.CL when this runs on its own: the session and the router,
@@ -38,19 +35,10 @@ const Standalone: React.FunctionComponent = () => {
       {/* `Session` starts the anonymous session, after Turnstile if asked. */}
       <Session>
         <Router>
-          <Route path='/'>
-            <Route
-              index
-              element={<Navigate replace to={`portfolio/${PATH}`} />}
-            />
-            <Route path='portfolio' element={<Portfolio />}>
-              {/* Assembled the way Ki.CL assembles the exposed parts. */}
-              <Route path={PATH}>
-                {Introduction}
-                {Compose}
-                {Review}
-              </Route>
-            </Route>
+          <Route path='/' element={<Portfolio />}>
+            {Introduction}
+            {Compose}
+            {Review}
           </Route>
         </Router>
       </Session>

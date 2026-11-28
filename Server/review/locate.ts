@@ -24,9 +24,9 @@ function locate(text: string, proposed: Proposed[]): Edit[] {
     }
 
     const end = start + edit.quote.length;
-    const overlaps = kept.some(
-      (other) => start < other.end && other.start < end
-    );
+    const overlaps = kept.some((other) => {
+      return start < other.end && other.start < end;
+    });
 
     if (overlaps) {
       continue;
@@ -35,7 +35,9 @@ function locate(text: string, proposed: Proposed[]): Edit[] {
     kept.push({ ...edit, end, id: `${start}-${end}`, start });
   }
 
-  return kept.sort((a, b) => a.start - b.start);
+  return kept.sort((a, b) => {
+    return a.start - b.start;
+  });
 }
 
 export { locate };

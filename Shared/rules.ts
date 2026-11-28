@@ -82,7 +82,9 @@ const RULES = [
 
 type RuleId = (typeof RULES)[number]['id'];
 
-const RULE_IDS = RULES.map(({ id }) => id) as [RuleId, ...RuleId[]];
+const RULE_IDS = RULES.map(({ id }) => {
+  return id;
+}) as [RuleId, ...RuleId[]];
 
 export { RULE_IDS, RULES, VERSION };
 export type { RuleId };

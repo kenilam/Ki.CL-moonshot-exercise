@@ -9,13 +9,14 @@ const KIND_NAMES: Record<Kind, string> = {
 };
 
 const KIND_LIST = (Object.entries(KIND_NAMES) as [Kind, string][])
-  .map(([kind, name]) => `"${kind}" (${name})`)
+  .map(([kind, name]) => {
+    return `"${kind}" (${name})`;
+  })
   .join(', ');
 
-const rules = RULES.map(
-  ({ id, name, guidance }) =>
-    `<rule id="${id}" name="${name}">${guidance}</rule>`
-).join('\n');
+const rules = RULES.map(({ id, name, guidance }) => {
+  return `<rule id="${id}" name="${name}">${guidance}</rule>`;
+}).join('\n');
 
 /**
  * Fixed across requests so it caches. Everything that changes per request
@@ -46,7 +47,8 @@ How to edit:
 - "reason" is one short sentence saying what is wrong with the quoted text.
 - Prefer a few edits that matter over many small ones. At most 20. Text that already reads well gets no edits.`;
 
-const render = (kind: Kind, text: string) =>
-  `Review this ${KIND_NAMES[kind]}.\n\n<text>\n${text}\n</text>`;
+const render = (kind: Kind, text: string) => {
+  return `Review this ${KIND_NAMES[kind]}.\n\n<text>\n${text}\n</text>`;
+};
 
 export { SYSTEM, render };

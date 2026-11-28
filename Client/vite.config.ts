@@ -21,12 +21,7 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    /*
-     * Ki.CL proxies `/moonshot` to this remote, built or dev. In dev every
-     * module, `@vite/client` and the HMR socket sit under it too, so they
-     * don't collide with Ki.CL's own `/@id` and `/node_modules/.vite`.
-     */
-    base: '/moonshot/',
+    base: './',
     envDir,
     // Only the Turnstile site key reaches the browser; the rest stays server-side.
     envPrefix: ['TURNSTILE_SITE_KEY'],
@@ -34,23 +29,6 @@ export default defineConfig(({ command, mode }) => {
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
       react(),
-      /*
-       * The standalone page keeps the path it has inside Ki.CL. Vite only
-       * serves under `base`, so it gets the request under it while the
-       * browser and the router still see `/portfolio/...`.
-       */
-      {
-        name: 'moonshot-standalone',
-        configureServer(server) {
-          server.middlewares.use((request, _response, next) => {
-            if (request.url?.startsWith('/portfolio/')) {
-              request.url = `/moonshot${request.url}`;
-            }
-
-            next();
-          });
-        },
-      },
       federation({
         name: 'moonshot',
         moduleParseIdleTimeout: 60,
@@ -64,11 +42,10 @@ export default defineConfig(({ command, mode }) => {
          */
         exposes: {
           './compose': './src/compose/index.tsx',
-          './constants': './src/constants.ts',
           './introduction': './src/introduction/index.tsx',
           './review': './src/review/index.tsx',
         },
-        // The same paths Ki.CL loads them from, so one build works in both.
+        // Where the standalone page mounts it; inside Ki.CL, Ki.CL points it at its own address.
         remotes: {
           design: {
             type: 'module',
@@ -100,7 +77,10 @@ export default defineConfig(({ command, mode }) => {
       // The remote's own name, so the types Ki.CL downloads keep paths it can resolve.
       alias: [
         // Constants and types the API shares with the client.
-        { find: /^moonshot\/shared\//, replacement: `${path.resolve(root, '../Shared')}/` },
+        {
+          find: /^moonshot\/shared\//,
+          replacement: `${path.resolve(root, '../Shared')}/`,
+        },
         { find: /^moonshot\//, replacement: `${path.resolve(root, 'src')}/` },
       ],
     },

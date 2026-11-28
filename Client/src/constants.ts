@@ -4,16 +4,12 @@ import type { Badge } from 'design/components';
 
 import type { Kind } from './api';
 
-/** Route segment, under Ki.CL's `/portfolio`. */
-const PATH = 'moonshot';
-
-/** The editor's segment under `PATH`; the introduction is `PATH` itself. */
+/** The editor's segment; the introduction is the unit's root. */
 const REVIEW_PATH = 'writing-review';
 
 /**
- * Fired on `window` when moonshot's API answers 401. The host listens: Ki.CL's
- * portfolio gate shows its sign-in, and the standalone shell starts a new
- * session. Ki.CL's `views/portfolio/gate/constants.ts` has the same name.
+ * Fired on `window` when moonshot's API answers 401. The host listens and shows
+ * its sign-in; the standalone shell starts a new session.
  */
 const SESSION_ENDED = 'kicl:session-ended';
 
@@ -48,7 +44,6 @@ const KIND_LEVELS: Record<Kind, React.ComponentProps<typeof Badge>['level']> = {
 export {
   KIND_LEVELS,
   PAGE_CLASS_NAMES,
-  PATH,
   READING_PAGE_CLASS_NAMES,
   REPOSITORY,
   REVIEW_PATH,

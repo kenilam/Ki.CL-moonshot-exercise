@@ -5,8 +5,8 @@ import { KINDS, MAX_LENGTH } from 'moonshot/shared/review';
 // Hooks
 import type { TFunction } from 'design/hooks';
 
-const composeSchema = (t: TFunction<'moonshot'>) =>
-  v.object({
+const composeSchema = (t: TFunction<'moonshot'>) => {
+  return v.object({
     kind: v.picklist(KINDS),
     text: v.pipe(
       v.string(),
@@ -18,6 +18,7 @@ const composeSchema = (t: TFunction<'moonshot'>) =>
       )
     ),
   });
+};
 
 type ComposeValues = v.InferOutput<ReturnType<typeof composeSchema>>;
 

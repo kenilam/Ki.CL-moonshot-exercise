@@ -49,9 +49,9 @@ describe('apply', () => {
 describe('segment', () => {
   test('alternates plain runs and edits', () => {
     assert.deepEqual(
-      segment(TEXT, edits).map((part) =>
-        'text' in part ? part.text : part.edit.id
-      ),
+      segment(TEXT, edits).map((part) => {
+        return 'text' in part ? part.text : part.edit.id;
+      }),
       ['We ', '3-11', ' a ', '14-21', 'cache.']
     );
   });

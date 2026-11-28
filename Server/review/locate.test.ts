@@ -4,12 +4,14 @@ import { describe, test } from 'node:test';
 import { locate } from './locate';
 import type { Proposed } from './schema';
 
-const edit = (quote: string, replacement = ''): Proposed => ({
-  quote,
-  reason: 'test',
-  replacement,
-  rule: 'no-empty-qualifiers',
-});
+const edit = (quote: string, replacement = ''): Proposed => {
+  return {
+    quote,
+    reason: 'test',
+    replacement,
+    rule: 'no-empty-qualifiers',
+  };
+};
 
 describe('locate', () => {
   test('finds a quote and returns its offsets', () => {
@@ -49,7 +51,9 @@ describe('locate', () => {
     const found = locate('one two three', [edit('three'), edit('one')]);
 
     assert.deepEqual(
-      found.map(({ quote }) => quote),
+      found.map(({ quote }) => {
+        return quote;
+      }),
       ['one', 'three']
     );
   });

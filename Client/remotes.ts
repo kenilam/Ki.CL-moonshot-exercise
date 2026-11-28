@@ -1,9 +1,8 @@
 import type { ProxyOptions } from 'vite';
 
 /**
- * Where the design system and the API come from, for the dev proxy and for
- * the type download. Both go through a Ki.CL deployment by default, the same
- * paths Ki.CL serves them on, so the browser only ever talks to localhost.
+ * Where the API, the design system and this repo's server come from, for the dev proxy and the type download. The API
+ * is a Ki.CL deployment by default; the others are the roots `.env` gives, so the browser only ever talks to localhost.
  */
 
 type Env = Record<string, string | undefined>;
@@ -19,9 +18,9 @@ const getTargets = (env: Env) => {
 
   return {
     backend: env.KICL_BACKEND_URL,
-    design: env.KICL_DESIGN_URL || host,
+    design: env.KICL_DESIGN_URL,
     host,
-    moonshot: env.KICL_MOONSHOT_URL || host,
+    moonshot: env.KICL_MOONSHOT_URL,
   };
 };
 
@@ -32,37 +31,48 @@ const getTargets = (env: Env) => {
  */
 const getTokenWarning = (env: Env) => {
   const { backend, design, host, moonshot } = getTargets(env);
-  const usesHost = !backend || design === host || moonshot === host;
+  const usesHost =
+    !backend || design?.startsWith(host) || moonshot?.startsWith(host);
 
   return usesHost && !env.KICL_CLIENT_TOKEN
     ? `No KICL_CLIENT_TOKEN in .env, so ${host} will refuse the requests sent there. Add the token you were sent, or set KICL_BACKEND_URL, KICL_DESIGN_URL and KICL_MOONSHOT_URL to services on this machine.`
     : null;
 };
 
-const getHeaders = (env: Env): Record<string, string> =>
-  env.KICL_CLIENT_TOKEN ? { [TOKEN_HEADER]: env.KICL_CLIENT_TOKEN } : {};
+const getHeaders = (env: Env): Record<string, string> => {
+  return env.KICL_CLIENT_TOKEN ? { [TOKEN_HEADER]: env.KICL_CLIENT_TOKEN } : {};
+};
 
 const getProxy = (env: Env): Record<string, ProxyOptions> => {
   const { backend, design, host, moonshot } = getTargets(env);
   const api = backend || host;
   const headers = getHeaders(env);
 
-  const route = (target: string, extra?: ProxyOptions): ProxyOptions => ({
-    changeOrigin: true,
-    headers,
-    secure: true,
-    target,
-    ...extra,
-  });
+  const route = (target: string, extra?: ProxyOptions): ProxyOptions => {
+    return {
+      changeOrigin: true,
+      headers,
+      secure: true,
+      target,
+      ...extra,
+    };
+  };
 
   return {
-    // This repo's own API. The model key stays on the deployed server.
-    '/moonshot/api': route(moonshot),
-    // Ki.CL-api's session endpoint, for the standalone shell.
+    // Ki.CL-api's session endpoint, for the standalone shell, before this repo's own API takes the rest of /api.
     '/api/session': route(api),
-    '/design': route(design),
+    // This repo's own API. The model key stays on the deployed server.
+    ...(moonshot ? { '/api': route(moonshot) } : {}),
+    ...(design
+      ? {
+          '/design': route(design, {
+            rewrite: (requested) => {
+              return requested.replace(/^\/design/, '/client');
+            },
+          }),
+        }
+      : {}),
     '/assets/': route(DEV_URL),
-    '^/experiments/[^/]+/files/': route(DEV_URL),
   };
 };
 
@@ -71,8 +81,8 @@ const getTypeUrls = (env: Env) => {
 
   return {
     design: {
-      api: `${design}/design/types.d.ts`,
-      zip: `${design}/design/types.zip`,
+      api: `${design}/client/types.d.ts`,
+      zip: `${design}/client/types.zip`,
     },
   };
 };

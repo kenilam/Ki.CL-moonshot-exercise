@@ -27,31 +27,35 @@ const Kind: React.FunctionComponent = () => {
     <FormField
       control={control}
       name='kind'
-      render={({ field }) => (
-        <Segmented
-          collapse='popover'
-          aria-label={t('label', { context: 'kind' })}
-          className='kicl-inline-size-full'
-          name={field.name}
-          onValueChange={(next, { pointer }) => {
-            swapExample(field.value, next);
-            field.onChange(next);
+      render={({ field }) => {
+        return (
+          <Segmented
+            collapse='popover'
+            aria-label={t('label', { context: 'kind' })}
+            className='kicl-inline-size-full'
+            name={field.name}
+            onValueChange={(next, { pointer }) => {
+              swapExample(field.value, next);
+              field.onChange(next);
 
-            // A click or tap moves on to the text. Arrow keys keep focus
-            // here, so the next option can still be reached.
-            if (pointer) {
-              setFocus('text');
-            }
-          }}
-          value={field.value}
-        >
-          {KINDS.map((kind) => (
-            <SegmentedItem key={kind} value={kind}>
-              {t('kind', { context: kind })}
-            </SegmentedItem>
-          ))}
-        </Segmented>
-      )}
+              // A click or tap moves on to the text. Arrow keys keep focus
+              // here, so the next option can still be reached.
+              if (pointer) {
+                setFocus('text');
+              }
+            }}
+            value={field.value}
+          >
+            {KINDS.map((kind) => {
+              return (
+                <SegmentedItem key={kind} value={kind}>
+                  {t('kind', { context: kind })}
+                </SegmentedItem>
+              );
+            })}
+          </Segmented>
+        );
+      }}
     />
   );
 };

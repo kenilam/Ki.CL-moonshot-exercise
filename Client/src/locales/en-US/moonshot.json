@@ -33,7 +33,6 @@
   "edit_count_one": "{{count}} edit",
   "edit_count_other": "{{count}} edits",
   "error": "Something went wrong. Try again.",
-  "error_account_limited": "Ki.CL is too busy to check your session right now. Try again in a minute.",
   "error_allowance_used": "That's all {{limit}} reviews for today. More are available after midnight UTC.",
   "error_invalid_review": "Something went wrong with the request. Reload the page and try again.",
   "error_model_declined": "Claude wouldn’t review this text. Try a different piece of writing.",

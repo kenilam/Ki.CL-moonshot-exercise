@@ -3,7 +3,6 @@
  * `error_<code>` in its `moonshot` namespace, so none is written here.
  */
 const ERROR_CODES = [
-  'account_limited',
   'allowance_used',
   'invalid_review',
   'model_declined',

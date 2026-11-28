@@ -11,23 +11,25 @@ class MemoryStore implements Store {
 
   async get(userGUID: string, id: string) {
     return (
-      this.#reviews.find(
-        (review) => review.userGUID === userGUID && review.id === id
-      ) ?? null
+      this.#reviews.find((review) => {
+        return review.userGUID === userGUID && review.id === id;
+      }) ?? null
     );
   }
 
   async list(userGUID: string, limit: number) {
     return this.#reviews
-      .filter((review) => review.userGUID === userGUID && !review.rejection)
+      .filter((review) => {
+        return review.userGUID === userGUID && !review.rejection;
+      })
       .slice(0, limit)
       .map(summarise);
   }
 
   async countSince(userGUID: string, since: Date) {
-    return this.#reviews.filter(
-      (review) => review.userGUID === userGUID && review.createdAt >= since
-    ).length;
+    return this.#reviews.filter((review) => {
+      return review.userGUID === userGUID && review.createdAt >= since;
+    }).length;
   }
 
   async healthy() {

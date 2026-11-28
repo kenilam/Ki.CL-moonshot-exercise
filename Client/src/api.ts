@@ -79,17 +79,24 @@ const explain = (t: TFunction<'moonshot'>, error: unknown) => {
   return message ?? t('error', { context: code, max: MAX_LENGTH, ...values });
 };
 
-const createReview = (kind: Kind, text: string) =>
-  request<Review>('/reviews', {
+const createReview = (kind: Kind, text: string) => {
+  return request<Review>('/reviews', {
     body: JSON.stringify({ kind, text }),
     method: 'POST',
   });
+};
 
-const getReview = (id: string) => request<Review>(`/reviews/${id}`);
+const getReview = (id: string) => {
+  return request<Review>(`/reviews/${id}`);
+};
 
-const listReviews = () => request<Summary[]>('/reviews');
+const listReviews = () => {
+  return request<Summary[]>('/reviews');
+};
 
-const getAllowance = () => request<Allowance>('/reviews/allowance');
+const getAllowance = () => {
+  return request<Allowance>('/reviews/allowance');
+};
 
 export { createReview, explain, getAllowance, getReview, listReviews };
 export type { Kind, Review, Summary };

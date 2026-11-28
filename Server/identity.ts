@@ -59,12 +59,17 @@ async function authorization(): Promise<Record<string, string>> {
   }
 }
 
-const accessToken = (cookie: string) =>
-  cookie
+const accessToken = (cookie: string) => {
+  return cookie
     .split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith('access_token='))
+    .map((part) => {
+      return part.trim();
+    })
+    .find((part) => {
+      return part.startsWith('access_token=');
+    })
     ?.slice('access_token='.length);
+};
 
 /**
  * The visitor's GUID, from a signed-in or an anonymous session, or null with

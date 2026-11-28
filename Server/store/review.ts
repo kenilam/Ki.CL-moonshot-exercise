@@ -9,13 +9,15 @@ interface Store {
   healthy(): Promise<boolean>;
 }
 
-const summarise = ({ id, kind, createdAt, text, edits }: Review): Summary => ({
-  createdAt,
-  editCount: edits.length,
-  excerpt: text.slice(0, 120),
-  id,
-  kind,
-});
+const summarise = ({ id, kind, createdAt, text, edits }: Review): Summary => {
+  return {
+    createdAt,
+    editCount: edits.length,
+    excerpt: text.slice(0, 120),
+    id,
+    kind,
+  };
+};
 
 export { summarise };
 export type { Store };

@@ -40,12 +40,16 @@ async function run({
   const { edits: proposed, rejection } = proposal;
   const edits = locate(text, proposed);
 
-  const missed = flag.filter(
-    (phrase) => !edits.some((edit) => edit.quote.includes(phrase))
-  );
-  const touched = keep.filter((phrase) =>
-    edits.some((edit) => overlaps(text, edit, phrase))
-  );
+  const missed = flag.filter((phrase) => {
+    return !edits.some((edit) => {
+      return edit.quote.includes(phrase);
+    });
+  });
+  const touched = keep.filter((phrase) => {
+    return edits.some((edit) => {
+      return overlaps(text, edit, phrase);
+    });
+  });
 
   return {
     dropped: proposed.length - edits.length,
@@ -81,12 +85,20 @@ for (const item of CASES) {
   if (result.rejection) {
     console.log(`      rejected: ${result.rejection}`);
   }
-  result.missed.forEach((phrase) => console.log(`      missed: ${phrase}`));
-  result.touched.forEach((phrase) => console.log(`      touched: ${phrase}`));
+  result.missed.forEach((phrase) => {
+    return console.log(`      missed: ${phrase}`);
+  });
+  result.touched.forEach((phrase) => {
+    return console.log(`      touched: ${phrase}`);
+  });
 }
 
-const passed = results.filter((result) => result.passed).length;
-const dropped = results.reduce((sum, result) => sum + result.dropped, 0);
+const passed = results.filter((result) => {
+  return result.passed;
+}).length;
+const dropped = results.reduce((sum, result) => {
+  return sum + result.dropped;
+}, 0);
 
 console.log(`\n${passed}/${results.length} passed, ${dropped} edits dropped`);
 

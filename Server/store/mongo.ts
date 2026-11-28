@@ -110,9 +110,11 @@ class MongoStore implements Store {
   }
 }
 
-const toReview = ({ _id, ...review }: Document): Review => ({
-  id: _id,
-  ...review,
-});
+const toReview = ({ _id, ...review }: Document): Review => {
+  return {
+    id: _id,
+    ...review,
+  };
+};
 
 export { MongoStore };

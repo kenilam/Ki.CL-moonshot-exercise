@@ -17,7 +17,9 @@ import { POINTS } from './constants';
 
 const Design: React.FunctionComponent = () => {
   const { t } = useTranslation('moonshot');
-  const spec = useMemo(() => services(t), [t]);
+  const spec = useMemo(() => {
+    return services(t);
+  }, [t]);
 
   return (
     <Layout autoFlow='row' gap='normal'>

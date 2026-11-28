@@ -39,21 +39,24 @@ const getTokenWarning = (env: Env) => {
     : null;
 };
 
-const getHeaders = (env: Env): Record<string, string> =>
-  env.KICL_CLIENT_TOKEN ? { [TOKEN_HEADER]: env.KICL_CLIENT_TOKEN } : {};
+const getHeaders = (env: Env): Record<string, string> => {
+  return env.KICL_CLIENT_TOKEN ? { [TOKEN_HEADER]: env.KICL_CLIENT_TOKEN } : {};
+};
 
 const getProxy = (env: Env): Record<string, ProxyOptions> => {
   const { backend, design, host, moonshot } = getTargets(env);
   const api = backend || host;
   const headers = getHeaders(env);
 
-  const route = (target: string, extra?: ProxyOptions): ProxyOptions => ({
-    changeOrigin: true,
-    headers,
-    secure: true,
-    target,
-    ...extra,
-  });
+  const route = (target: string, extra?: ProxyOptions): ProxyOptions => {
+    return {
+      changeOrigin: true,
+      headers,
+      secure: true,
+      target,
+      ...extra,
+    };
+  };
 
   return {
     // This repo's own API. The model key stays on the deployed server.

@@ -26,7 +26,9 @@ test('every rule reads the same in the client as in the prompt', () => {
 
 test('the client has a sentence for every code', () => {
   // A rejection carries the model's own sentence instead.
-  for (const code of ERROR_CODES.filter((code) => code !== 'rejected')) {
+  for (const code of ERROR_CODES.filter((code) => {
+    return code !== 'rejected';
+  })) {
     assert.equal(typeof copy[`error_${code}`], 'string', code);
   }
 });

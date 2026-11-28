@@ -31,34 +31,36 @@ const Text: React.FunctionComponent = () => {
     <FormField
       control={control}
       name='text'
-      render={({ field }) => (
-        <FormItem>
-          <Header />
-          <FormControl>
-            {/*
-             * The page has one job, pasting text, so the field starts with
-             * focus. Mind that it skips the heading for screen readers and
-             * opens the keyboard on phones.
-             */}
-            <Textarea
-              {...field}
-              // oxlint-disable-next-line jsx-a11y/no-autofocus
-              autoFocus
-              maxLength={MAX_LENGTH}
-              placeholder={t('placeholder', { context: kind })}
-              rows={14}
-              spellCheck
-            />
-          </FormControl>
-          <FormDescription>
-            {t('text_length', {
-              length: field.value.length,
-              max: MAX_LENGTH,
-            })}
-          </FormDescription>
-          <FormMessage />
-        </FormItem>
-      )}
+      render={({ field }) => {
+        return (
+          <FormItem>
+            <Header />
+            <FormControl>
+              {/*
+               * The page has one job, pasting text, so the field starts with
+               * focus. Mind that it skips the heading for screen readers and
+               * opens the keyboard on phones.
+               */}
+              <Textarea
+                {...field}
+                // oxlint-disable-next-line jsx-a11y/no-autofocus
+                autoFocus
+                maxLength={MAX_LENGTH}
+                placeholder={t('placeholder', { context: kind })}
+                rows={14}
+                spellCheck
+              />
+            </FormControl>
+            <FormDescription>
+              {t('text_length', {
+                length: field.value.length,
+                max: MAX_LENGTH,
+              })}
+            </FormDescription>
+            <FormMessage />
+          </FormItem>
+        );
+      }}
     />
   );
 };

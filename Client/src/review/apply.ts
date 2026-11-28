@@ -29,16 +29,17 @@ function segment(text: string, edits: Edit[]): Segment[] {
 }
 
 /** The text with the accepted edits applied. Pending ones are left as they were. */
-const apply = (text: string, edits: Edit[], decisions: Decisions) =>
-  segment(text, edits)
-    .map((part) =>
-      'text' in part
+const apply = (text: string, edits: Edit[], decisions: Decisions) => {
+  return segment(text, edits)
+    .map((part) => {
+      return 'text' in part
         ? part.text
         : decisions[part.edit.id] === 'accepted'
           ? part.edit.replacement
-          : part.edit.quote
-    )
+          : part.edit.quote;
+    })
     .join('');
+};
 
 export { apply, segment };
 export type { Decision, Decisions, Edit, Segment };

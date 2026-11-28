@@ -22,10 +22,7 @@ const PORT =
   Number(process.env.MOONSHOT_SERVER_PORT || process.env.PORT) || 3301;
 const DIST = path.resolve(root, 'Client/dist');
 
-/*
- * Serves the built remote and the editor's API. Ki.CL proxies here, without its own prefix
- * like it does `/design`.
- */
+// Serves the built remote and the editor's API at the service's own root; Ki.CL strips its own prefix before forwarding.
 
 const app = express();
 const store = createStore();

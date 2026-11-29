@@ -4,41 +4,21 @@ import React from 'react';
 import { Layout, Spinner } from 'design/components';
 
 // Status
-import { Status403, Status429, Status500 } from 'design/status';
+import { Status500 } from 'design/status';
 
 // Hooks
 import { useTranslation } from 'design/hooks';
 import { useSession } from './use-session';
 
 /**
- * Starts an anonymous session before rendering its children, after a
- * Turnstile check when the API asks for one. Moonshot has no sign-in; the
- * allowance and history follow this session.
+ * Starts an anonymous session before rendering its children. Moonshot has no
+ * sign-in; the allowance and history follow this session.
  */
 const Session: React.FunctionComponent<React.PropsWithChildren> = ({
   children,
 }) => {
   const { t } = useTranslation('moonshot');
-  const { container, interactive, stage } = useSession();
-
-  if (stage === 'rejected') {
-    return (
-      <Status403
-        message={t('session', { context: 'retry' })}
-        title={t('session', { context: 'rejected' })}
-      />
-    );
-  }
-
-  // Vague like the API's own message: naming the limit says how to get round it.
-  if (stage === 'limited') {
-    return (
-      <Status429
-        message={t('session', { context: 'later' })}
-        title={t('session', { context: 'limited' })}
-      />
-    );
-  }
+  const stage = useSession();
 
   if (stage === 'failed') {
     return (
@@ -54,7 +34,7 @@ const Session: React.FunctionComponent<React.PropsWithChildren> = ({
   }
 
   return (
-    // One full-screen box, so the spinner and the widget centre on the page.
+    // One full-screen box, so the spinner centres on the page.
     <Layout
       alignContent='center'
       justifyContent='center'
@@ -62,8 +42,7 @@ const Session: React.FunctionComponent<React.PropsWithChildren> = ({
       fullScreen
     >
       <main>
-        {!interactive ? <Spinner in /> : null}
-        <div ref={container} />
+        <Spinner in />
       </main>
     </Layout>
   );

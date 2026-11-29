@@ -1,33 +1,47 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
 import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { compression } from 'vite-plugin-compression2';
 
-import { getProxy, getTokenWarning } from './remotes';
+import { gateway } from './src/standalone/gateway';
+import { UNITS } from './src/standalone/units';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envDir = path.resolve(root, '..');
 
+const route = (
+  address: string,
+  target: string,
+  to = ''
+): Record<string, ProxyOptions> => {
+  return {
+    [address]: {
+      changeOrigin: true,
+      target,
+      ws: true,
+      rewrite: (requested) => {
+        return `${to}${requested.slice(address.length)}`;
+      },
+    },
+  };
+};
+
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, envDir, '');
-
-  const warning = command === 'serve' ? getTokenWarning(env) : null;
-
-  if (warning) {
-    console.warn(`\n⚠ ${warning}\n`);
-  }
+  const service =
+    env[UNITS.moonshot.env] ||
+    `http://localhost:${env.MOONSHOT_SERVER_PORT || 3301}`;
 
   return {
     base: './',
     envDir,
-    // Only the Turnstile site key reaches the browser; the rest stays server-side.
-    envPrefix: ['TURNSTILE_SITE_KEY'],
     plugins: [
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
+      gateway(),
       react(),
       federation({
         name: 'moonshot',
@@ -35,6 +49,10 @@ export default defineConfig(({ command, mode }) => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
+        runtimePlugins:
+          command === 'serve'
+            ? [path.resolve(root, 'src/standalone/remotes.ts')]
+            : [],
         /*
          * The parts, not a finished route: Ki.CL builds
          * `<Routes>{Introduction}{Compose}{Review}</Routes>` under its portfolio,
@@ -45,12 +63,12 @@ export default defineConfig(({ command, mode }) => {
           './introduction': './src/introduction/index.tsx',
           './review': './src/review/index.tsx',
         },
-        // Where the standalone page mounts it; inside Ki.CL, Ki.CL points it at its own address.
+        // Where a consumer places it; Ki.CL and the standalone page point it at their own addresses.
         remotes: {
           design: {
             type: 'module',
             name: 'design',
-            entry: '/design/remoteEntry.js',
+            entry: '/design/client/remoteEntry.js',
           },
         },
         // The singletons Ki.CL shares that this module uses, at Ki.CL's versions.
@@ -64,7 +82,7 @@ export default defineConfig(({ command, mode }) => {
           'react-i18next': { singleton: true, requiredVersion: '^17.0.0' },
         },
         dts: {
-          // `scripts/types.ts` downloads them, with the client token.
+          // `scripts/types.ts` downloads them.
           consumeTypes: false,
           generateTypes: { compileInChildProcess: true },
         },
@@ -86,8 +104,20 @@ export default defineConfig(({ command, mode }) => {
     },
     server: {
       port: Number(env.PORT) || 3300,
-      proxy: getProxy(env),
       strictPort: true,
+      proxy: {
+        ...route(UNITS.moonshot.address, service),
+        ...route('/api/', service, '/api/'),
+        ...route(
+          UNITS.design.address,
+          env[UNITS.design.env] || UNITS.design.local
+        ),
+        ...route(
+          '/assets',
+          env.KICL_CORE_URL || 'http://localhost:3110',
+          '/assets'
+        ),
+      },
     },
     build: {
       modulePreload: false,

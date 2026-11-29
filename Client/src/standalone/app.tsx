@@ -32,7 +32,7 @@ const Standalone: React.FunctionComponent = () => {
   return (
     <>
       <Header />
-      {/* `Session` starts the anonymous session, after Turnstile if asked. */}
+      {/* `Session` starts the anonymous session. */}
       <Session>
         <Router>
           <Route path='/' element={<Portfolio />}>

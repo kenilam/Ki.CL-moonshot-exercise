@@ -82,16 +82,18 @@ Why Opus 5.5: the task is judgment, not volume. It has to tell a filler sentence
   - `GET /reviews`, `GET /reviews/:id` and `GET /reviews/allowance` back the history and the counter.
   - `GET /rules` returns the style guide the model edits against. The UI doesn't call it: it names each rule from its own translations.
   - A failed request answers `{ code }`, such as `allowance_used`, and the client has the sentence for each code. A text the model turned away also carries the model's sentence as `message`.
-- The words on screen are in `Client/src/locales/en-US/moonshot.json`, read through i18next as the `moonshot` namespace. Inside Ki.CL they come from Ki.CL's database, seeded from that file, so they can change without a release. Standalone, the file is bundled. The rules' names and guidance are in that file and in `Shared/rules.ts`, because the prompt is the model's and stays in English on the server; a test checks the two match.
+- The words on screen are in `Client/src/locales/en-US/moonshot.json`, read through i18next as the `moonshot` namespace. Inside Ki.CL they come from Ki.CL-i18n's database, sent there from that file by `make words` and by each deploy, so they can change without a release. Standalone, the file is bundled. The rules' names and guidance are in that file and in `Shared/rules.ts`, because the prompt is the model's and stays in English on the server; a test checks the two match.
 - The server checks the visitor's access token itself, since it isn't behind Ki.CL-api. It reads core's record from the registry (`REGISTRY`), fetches the public keys at the record's `jwks` path, and verifies the token's signature and expiry. An unknown key fetches them once more, for a key core has just rotated.
 - Each user gets 20 reviews a day, counted in Mongo so a second instance can't get around it. Text is capped at 8,000 characters.
 - Reviews are stored in Ki.CL-core's database (`test` locally, `production` in production), in a `moonshot_reviews` collection beside the API's.
 
 The browser only ever talks to localhost. Module scripts loaded with `import()` can't carry a custom header or a cross-site cookie, so the token goes on the dev server's proxy rather than in the browser. `make types` exists for the same reason: the federation plugin can't send the token when it fetches types itself.
 
-## Deploy
+## Release
 
-Ki.CL proxies to a private Cloud Run service built from the `Dockerfile`, one for dev and one for production. Pushes to `develop` and `main` redeploy them. The infrastructure setup isn't in this repo.
+A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-moonshot-develop` trigger, which deploys `ki-cl-moonshot-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-moonshot-main` deploys `ki-cl-moonshot`. Each build stops if the service lets anyone invoke it (`Private`), then sends its English (`Words`) and deploys.
+
+The `Words` step runs `scripts/words.mjs`, which sends `Client/src/locales` to Ki.CL-i18n before the deploy. Dev's Ki.CL-i18n translates what's new at once, and production's copies dev's translations, so a change reaches dev first. A failed send doesn't stop the deploy, and the nightly run fills in what's missing. Locally, `make words` sends the same files to `I18N_URL` in `.env`, and `make words.prune` removes keys a release after the code stops reading them.
 
 ## Tests
 

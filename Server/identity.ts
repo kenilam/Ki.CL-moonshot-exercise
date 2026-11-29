@@ -9,10 +9,10 @@ import { createLocalJWKSet, errors, jwtVerify, type JSONWebKeySet } from 'jose';
 import type { ErrorCode } from 'moonshot/shared/errors';
 
 const REGISTRY = process.env.REGISTRY;
-const RECORD = 'services/core.json';
+const RECORD = 'services/identity.json';
 const AUDIENCE = 'ki-cl-subgraphs';
 
-type CoreRecord = { url: string; jwks: string };
+type IdentityRecord = { url: string; jwks: string };
 
 class IdentityError extends Error {
   constructor(
@@ -26,9 +26,9 @@ class IdentityError extends Error {
 let keys: Promise<ReturnType<typeof createLocalJWKSet>> | null = null;
 let auth: GoogleAuth | undefined;
 
-async function readRecord(): Promise<CoreRecord> {
+async function readRecord(): Promise<IdentityRecord> {
   if (!REGISTRY) {
-    throw new Error('No REGISTRY to find core in.');
+    throw new Error('No REGISTRY to find identity in.');
   }
 
   // Locally, a folder outside every repo, such as ~/.kicl/registry; deployed, the bucket.
@@ -41,7 +41,7 @@ async function readRecord(): Promise<CoreRecord> {
         await new Storage().bucket(REGISTRY).file(RECORD).download()
       )[0].toString('utf8');
 
-  return JSON.parse(text) as CoreRecord;
+  return JSON.parse(text) as IdentityRecord;
 }
 
 async function fetchKeys(): Promise<ReturnType<typeof createLocalJWKSet>> {
@@ -62,7 +62,7 @@ async function fetchKeys(): Promise<ReturnType<typeof createLocalJWKSet>> {
   const response = await fetch(address, { headers });
 
   if (!response.ok) {
-    throw new Error(`Core's JWKS answered ${response.status}.`);
+    throw new Error(`Identity's JWKS answered ${response.status}.`);
   }
 
   return createLocalJWKSet((await response.json()) as JSONWebKeySet);
@@ -87,7 +87,7 @@ async function verify(token: string, refresh: boolean): Promise<string | null> {
   try {
     jwks = await loadKeys(refresh);
   } catch (error) {
-    console.error(`[Identity] Core's keys could not be read:`, error);
+    console.error(`[Identity] The JWKS could not be read:`, error);
     throw new IdentityError('session_unreachable', 502);
   }
 

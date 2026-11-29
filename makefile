@@ -1,5 +1,6 @@
 # The dev server's port, from .env; whatever already holds it is stopped first.
 DEV_PORT := $(or $(shell grep -E '^PORT=' .env 2>/dev/null | cut -d= -f2),3300)
+SERVER_PORT := $(or $(shell grep -E '^MOONSHOT_SERVER_PORT=' .env 2>/dev/null | cut -d= -f2),3301)
 
 build:
 	@echo ⌛ building...
@@ -18,13 +19,14 @@ lint:
 
 run:
 	@scripts/free-port.sh $(DEV_PORT)
+	@scripts/free-port.sh $(SERVER_PORT)
 	@echo ⌛ running development...
-	yarn run development
+	yarn run types; yarn run serve & yarn run build:watch & yarn run development
 
 run.production:
 	@scripts/free-port.sh $(DEV_PORT)
 	@echo ⌛ running production...
-	yarn run production
+	yarn run build && NODE_ENV=production yarn run serve
 
 start:
 	@echo ⌛ starting...
@@ -44,7 +46,7 @@ types:
 
 run.server:
 	@echo ⌛ running the server...
-	yarn run server
+	yarn run serve
 
 test:
 	@echo ⌛ testing...

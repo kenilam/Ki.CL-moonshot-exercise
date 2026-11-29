@@ -13,16 +13,15 @@
     "Server"
   ],
   "scripts": {
-    "build": "yarn workspace @ki-cl/moonshot run build",
-    "development": "yarn workspace @ki-cl/moonshot run types; yarn workspace @ki-cl/moonshot run dev",
-    "eval": "tsx --tsconfig Server/tsconfig.json Server/eval/index.ts",
+    "build": "yarn workspace client run build",
+    "build:watch": "yarn workspace client run build --watch",
+    "development": "yarn workspace client run dev",
+    "eval": "yarn workspace server run script:eval",
     "lint": "oxlint",
-    "production": "yarn build && NODE_ENV=production tsx --tsconfig Server/tsconfig.json Server/index.ts",
-    "server": "yarn workspace @ki-cl/moonshot-server run dev",
-    "start": "yarn run development",
-    "test": "tsx --tsconfig Server/tsconfig.json --test 'Server/**/*.test.ts' && tsx --tsconfig Client/tsconfig.json --test 'Client/src/**/*.test.ts'",
-    "typecheck": "yarn workspace @ki-cl/moonshot run typecheck && yarn workspace @ki-cl/moonshot-server run typecheck",
-    "types": "yarn workspace @ki-cl/moonshot run types"
+    "serve": "yarn workspace server run serve",
+    "test": "yarn workspace server run script:test && yarn workspace client run test",
+    "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck",
+    "types": "yarn workspace client run types"
   },
   "author": "Keni Lam",
   "license": "MIT",

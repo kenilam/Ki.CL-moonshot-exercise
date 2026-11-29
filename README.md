@@ -19,45 +19,31 @@ Engineers' writing drifts into the same habits: build-up before the point, fille
 
 ## Run it
 
-Node 24 and Yarn 4 (`corepack enable`). Use Chrome or Firefox: the API's session cookies are `Secure`, and Safari won't keep them on `http://localhost`.
+Node 24 and Yarn 4 (`corepack enable`).
 
-The dev server proxies `/design`, `/api/session` and `/api` somewhere, and `.env` decides where. Set it up before the first start.
+Everything runs on your machine. The dev server places the other units the way Ki.CL does: the design system at `/design`, this repo's server at `/moonshot`, and a small gateway at `/api` that asks Ki.CL-identity for an anonymous session. So identity and the design system have to be running first.
 
-### Against dev.ki-cl.com
+1. Start [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity) with `make run` (port 3120), and run `make registry.local` there, which writes its record to `~/.kicl/registry`.
+2. Start [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system) with `make run` (port 3200).
+3. Here, copy `.env.template` to `.env` and set `ANTHROPIC_API_KEY` and `REGISTRY=~/.kicl/registry`. The server reads identity's keys from the registry to check each session.
+4. Run `make start` the first time and `make run` after that.
 
-This is the setup for reviewers. You don't need the design system, the API or an Anthropic key, only a client token. The token is personal and expires: ask me for one with the mail button on [ki-cl.com](https://ki-cl.com), and don't commit it.
+`make run` downloads the design system's types, then starts the server on `MOONSHOT_SERVER_PORT` (3301), a watch build of the remote, and the page at `http://localhost:3300`. Without `MONGODB_ATLAS_URI` the server keeps reviews in memory.
 
-```bash
-cp .env.template .env   # then set KICL_CLIENT_TOKEN
-make start
-```
+To see the module inside a local Ki.CL, keep `make run` running. Ki.CL loads the remote from the server on port 3301, which serves the build `make run` keeps up to date.
 
-`make start` installs, downloads the remotes' types and starts the dev server at `http://localhost:3300`. Without a token it warns in the terminal, and the page can't load.
-
-### Against services on your machine
-
-This is for working on the stack itself, and needs Ki.CL-core, Ki.CL-identity and Ki.CL-api.
-
-1. Start Ki.CL-core, Ki.CL-identity, Ki.CL-api and the design system.
-2. In `.env`, set `KICL_BACKEND_URL`, `KICL_DESIGN_URL` and `KICL_MOONSHOT_URL` (the template has the ports), `REGISTRY` to the gateway's local registry, and `ANTHROPIC_API_KEY`. Set `TURNSTILE_SITE_KEY` to the key that goes with your Ki.CL-api's secret, or to Cloudflare's test key `1x00000000000000000000AA`. `KICL_CLIENT_TOKEN` stays empty, since nothing goes to dev.ki-cl.com.
-3. Run `make run.server` and `make run` side by side.
-
-Without `MONGODB_ATLAS_URI` the server keeps reviews in memory.
-
-To see the module inside a local Ki.CL, keep `make run.server` running for the API on port 3301. Set `KICL_MOONSHOT_DEV_URL=http://localhost:3300` in Ki.CL's `.env` and Ki.CL loads the module from `make run`, with hot updates. Without it, Ki.CL loads the last build from port 3301, so run `make build` after changing the client.
-
-| Command               | What it does                                                 |
-| --------------------- | ------------------------------------------------------------ |
-| `make start`          | Installs, then `make run`                                    |
-| `make run`            | Downloads the types, then the dev server on `PORT`           |
-| `make run.server`     | `Server/` on `MOONSHOT_SERVER_PORT`, serving the last build  |
-| `make test`           | Unit tests                                                   |
-| `make eval`           | Runs the example texts against the model (costs a call each) |
-| `make types`          | Downloads the `design` types into `Client/@mf-types`         |
-| `make build`          | Builds the remote into `Client/dist`                         |
-| `make run.production` | Builds, then serves the remote and the API from `Server/`    |
-| `make typecheck`      | `tsc` over both workspaces                                   |
-| `make lint`           | oxlint                                                       |
+| Command               | What it does                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `make start`          | Copies `.env.template` if there's no `.env`, installs, then `make run`                |
+| `make run`            | Downloads the types, then the server, the remote's watch build and the page on `PORT` |
+| `make run.server`     | `Server/` on `MOONSHOT_SERVER_PORT`, serving the last build                           |
+| `make test`           | Unit tests                                                                            |
+| `make eval`           | Runs the example texts against the model (costs a call each)                          |
+| `make types`          | Downloads the `design` types into `Client/@mf-types`                                  |
+| `make build`          | Builds the remote into `Client/dist`                                                  |
+| `make run.production` | Builds, then serves the remote and the API from `Server/`                             |
+| `make typecheck`      | `tsc` over both workspaces                                                            |
+| `make lint`           | oxlint                                                                                |
 
 ## How the AI is used
 
@@ -76,7 +62,7 @@ Why Opus 5.5: the task is judgment, not volume. It has to tell a filler sentence
 
 - `Client/` is a Vite app and a Module Federation remote called `moonshot`. It exposes its parts rather than a finished route: `./introduction`, `./compose` and `./review`, the three routes, relative to wherever they're placed. Ki.CL renders them under a route of its own, loaded on first visit and behind its sign-in, so the rest of Ki.CL still works if this remote is down. The standalone page places them at its root. `src/standalone` stands in for Ki.CL when it runs alone: it provides the API client and the router.
 - It consumes one remote, `design` (from [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system)), for the components, styles and router. React, the router, react-hook-form, i18next and react-i18next are shared singletons, so the module uses Ki.CL's copies.
-- Sessions belong to the host. The module only sends the session cookie, and if its API answers 401 it asks the visitor to reload. Inside Ki.CL, the portfolio's sign-in and Ki.CL's own session handle the rest. Standalone, `src/standalone` starts an anonymous session with one request to Ki.CL-api's `POST /api/session`, after Turnstile when the API asks for it. The allowance and history follow that session.
+- Sessions belong to the host. The module only sends the session cookie, and if its API answers 401 it asks the visitor to reload. Inside Ki.CL, the portfolio's sign-in and Ki.CL's own session handle the rest. Standalone, `src/standalone` starts an anonymous session with one request to `POST /api/session`, which the dev server's gateway answers by asking Ki.CL-identity for one. The allowance and history follow that session.
 - `Server/` is Express. It serves the built remote at its own `/client` and the review API at `/api`, and Ki.CL strips its own prefix before forwarding:
   - `POST /reviews` with `{ kind, text }` returns the review with its located edits.
   - `GET /reviews`, `GET /reviews/:id` and `GET /reviews/allowance` back the history and the counter.
@@ -87,7 +73,7 @@ Why Opus 5.5: the task is judgment, not volume. It has to tell a filler sentence
 - Each user gets 20 reviews a day, counted in Mongo so a second instance can't get around it. Text is capped at 8,000 characters.
 - Reviews are stored in Ki.CL-core's database (`test` locally, `production` in production), in a `moonshot_reviews` collection beside the API's.
 
-The browser only ever talks to localhost. Module scripts loaded with `import()` can't carry a custom header or a cross-site cookie, so the token goes on the dev server's proxy rather than in the browser. `make types` exists for the same reason: the federation plugin can't send the token when it fetches types itself.
+The browser only talks to the page's own origin. Like Ki.CL, the dev server places each unit under its own address and strips that address before forwarding.
 
 ## Release
 
@@ -107,4 +93,4 @@ The `Words` step runs `scripts/words.mjs`, which sends `Client/src/locales` to K
 - **Decisions aren't saved.** Reopening a review from the history starts with every edit pending again. Saving them is one more endpoint and a field on the review.
 - **The rules are fixed.** A team would want to add its own, such as house terms or a changelog format. The rules are already data with ids, so this is mostly UI.
 - **Eight eval cases is a start, not a measurement.** I'd grow it from real texts people paste, and track the drop rate per model before changing the prompt or the model.
-- **The allowance is per session.** Every new anonymous session needs Turnstile, but someone who keeps passing it gets 20 more reviews each time. Ki.CL identifies visitors by session only, never by IP. Standalone, only client-token holders reach the deployment; inside Ki.CL the portfolio's sign-in covers it.
+- **The allowance is per session.** Every new anonymous session needs Turnstile, but someone who keeps passing it gets 20 more reviews each time. Ki.CL identifies visitors by session only, never by IP. Standalone runs only on your own machine; inside Ki.CL the portfolio's sign-in covers it.

@@ -1,5 +1,5 @@
 {
-  "name": "@ki-cl/moonshot-server",
+  "name": "server",
   "version": "0.1.0",
   "type": "module",
   "private": true,
@@ -19,7 +19,9 @@
     "typescript": "7"
   },
   "scripts": {
-    "dev": "tsx watch index.ts",
+    "serve": "tsx --tsconfig tsconfig.json index.ts",
+    "script:eval": "tsx --tsconfig tsconfig.json eval/index.ts",
+    "script:test": "tsx --tsconfig tsconfig.json --test '**/*.test.ts'",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   }
 }

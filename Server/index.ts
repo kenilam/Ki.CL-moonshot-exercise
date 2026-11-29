@@ -1,3 +1,5 @@
+import * as environment from './environment';
+
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,15 +13,6 @@ import { createStore } from './store';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-try {
-  process.loadEnvFile(path.resolve(root, '.env'));
-} catch {
-  // No .env on Cloud Run; the environment is set there.
-}
-
-// `PORT` in .env belongs to the Vite dev server, so a local server takes its own.
-const PORT =
-  Number(process.env.MOONSHOT_SERVER_PORT || process.env.PORT) || 3301;
 const DIST = path.resolve(root, 'Client/dist');
 
 // Serves the built remote and the editor's API at the service's own root; Ki.CL strips its own prefix before forwarding.
@@ -70,6 +63,6 @@ app.use(
   })
 );
 
-app.listen(PORT, () => {
-  console.log(`Moonshot on http://localhost:${PORT}/client/remoteEntry.js`);
+app.listen(environment.PORT, () => {
+  console.log(`Moonshot on ${environment.PORT}`);
 });

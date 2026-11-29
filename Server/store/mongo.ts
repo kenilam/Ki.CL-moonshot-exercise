@@ -1,5 +1,6 @@
 import { MongoClient, type Collection } from 'mongodb';
 
+import type * as environment from '@/environment';
 import type { Review } from 'moonshot/shared/review';
 import { summarise, type Store } from './review';
 
@@ -8,17 +9,16 @@ type Document = Omit<Review, 'id'> & { _id: string };
 const PING_TIMEOUT_MS = 2000;
 
 /**
- * The same database as Ki.CL-core - `test` locally, `production` in
- * production - in a collection named for this module, so it sits beside the
- * API's collections without touching them.
+ * The same database as Ki.CL-core, in a collection named for this module, so
+ * it sits beside the API's collections without touching them.
  */
 class MongoStore implements Store {
   #client: MongoClient | null = null;
   #connecting: Promise<Collection<Document>> | null = null;
-  readonly #uri: string;
+  readonly #mongodb: NonNullable<typeof environment.MONGODB>;
 
-  constructor(uri: string) {
-    this.#uri = uri;
+  constructor(mongodb: NonNullable<typeof environment.MONGODB>) {
+    this.#mongodb = mongodb;
   }
 
   /**
@@ -42,9 +42,9 @@ class MongoStore implements Store {
   }
 
   async #connect() {
-    const client = await new MongoClient(this.#uri).connect();
+    const client = await new MongoClient(this.#mongodb.uri).connect();
     const reviews = client
-      .db(process.env.MONGODB_DATABASE || 'test')
+      .db(this.#mongodb.database)
       .collection<Document>('moonshot_reviews');
 
     await reviews.createIndex({ userGUID: 1, createdAt: -1 });

@@ -2,7 +2,7 @@
 
 A writing reviewer for engineers. Paste a commit message, PR description, README or code comment, and it comes back with specific edits: each one quotes the text it changes, names the rule it applies and says why. You accept or reject each edit and copy the result.
 
-It's built as a federated module of [Ki.CL](https://ki-cl.com), which places its introduction page and the editor beneath it on the site. It also runs on its own at `http://localhost:3300`.
+It's built as a federated module of [Ki.CL](https://ki-cl.com), which places its introduction page and the editor beneath it on the site. It also runs on its own.
 
 ## Using it
 
@@ -25,25 +25,25 @@ Everything runs on your machine. The dev server places the other units the way K
 
 1. Start [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity) with `make run` (port 3120), and run `make registry.local` there, which writes its record to `~/.kicl/registry`.
 2. Start [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system) with `make run` (port 3200).
-3. Here, copy `.env.template` to `.env` and set `ANTHROPIC_API_KEY` and `REGISTRY=~/.kicl/registry`. The server reads identity's keys from the registry to check each session.
-4. Run `make start` the first time and `make run` after that.
+3. Here, run `make start`. The first time, it copies `.env.template` to `.env` and stops. Fill in every value: `.env.template` lists the names and `CLAUDE.md` says what each one is. `REGISTRY` is the folder identity wrote its record to; the server reads identity's keys from it to check each session.
+4. Run `make start` again, and `make run` after that.
 
-`make run` downloads the design system's types, then starts the server on `MOONSHOT_SERVER_PORT` (3301), a watch build of the remote, and the page at `http://localhost:3300`. Without `MONGODB_ATLAS_URI` the server keeps reviews in memory.
+`make run` downloads the design system's types, then starts the server on `MOONSHOT_SERVER_PORT`, a watch build of the remote, and the page on `PORT`. Without `MONGODB_ATLAS_URI` the server keeps reviews in memory.
 
-To see the module inside a local Ki.CL, keep `make run` running. Ki.CL loads the remote from the server on port 3301, which serves the build `make run` keeps up to date.
+To see the module inside a local Ki.CL, keep `make run` running. Ki.CL loads the remote from this repo's server, on `MOONSHOT_SERVER_PORT`, which serves the build `make run` keeps up to date.
 
-| Command               | What it does                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------- |
-| `make start`          | Copies `.env.template` if there's no `.env`, installs, then `make run`                |
-| `make run`            | Downloads the types, then the server, the remote's watch build and the page on `PORT` |
-| `make run.server`     | `Server/` on `MOONSHOT_SERVER_PORT`, serving the last build                           |
-| `make test`           | Unit tests                                                                            |
-| `make eval`           | Runs the example texts against the model (costs a call each)                          |
-| `make types`          | Downloads the `design` types into `Client/@mf-types`                                  |
-| `make build`          | Builds the remote into `Client/dist`                                                  |
-| `make run.production` | Builds, then serves the remote and the API from `Server/`                             |
-| `make typecheck`      | `tsc` over both workspaces                                                            |
-| `make lint`           | oxlint                                                                                |
+| Command               | What it does                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `make start`          | Copies `.env.template` and stops if there's no `.env`; otherwise installs, then `make run` |
+| `make run`            | Downloads the types, then the server, the remote's watch build and the page on `PORT`      |
+| `make run.server`     | `Server/` on `MOONSHOT_SERVER_PORT`, serving the last build                                |
+| `make test`           | Unit tests                                                                                 |
+| `make eval`           | Runs the example texts against the model (costs a call each)                               |
+| `make types`          | Downloads the `design` types into `Client/@mf-types`                                       |
+| `make build`          | Builds the remote into `Client/dist`                                                       |
+| `make run.production` | Builds, then serves the remote and the API from `Server/`                                  |
+| `make typecheck`      | `tsc` over both workspaces                                                                 |
+| `make lint`           | oxlint                                                                                     |
 
 ## How the AI is used
 

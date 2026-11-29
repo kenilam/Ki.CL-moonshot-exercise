@@ -21,7 +21,7 @@ Engineers' writing drifts into the same habits: build-up before the point, fille
 
 Node 24 and Yarn 4 (`corepack enable`).
 
-Everything runs on your machine. The dev server places the other units the way Ki.CL does: the design system at `/design`, this repo's server at `/moonshot`, and a small gateway at `/api` that asks Ki.CL-identity for an anonymous session. So identity and the design system have to be running first.
+Everything runs on your machine. The dev server places the other units the way Ki.CL does: the design system at `/design`, this repo's server at `/moonshot`, and a small api at `/api` that asks Ki.CL-identity for an anonymous session. So identity and the design system have to be running first.
 
 1. Start [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity) with `make run` (port 3120), and run `make registry.local` there, which writes its record to `~/.kicl/registry`.
 2. Start [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system) with `make run` (port 3200).
@@ -62,7 +62,7 @@ Why Opus 5.5: the task is judgment, not volume. It has to tell a filler sentence
 
 - `Client/` is a Vite app and a Module Federation remote called `moonshot`. It exposes its parts rather than a finished route: `./introduction`, `./compose` and `./review`, the three routes, relative to wherever they're placed. Ki.CL renders them under a route of its own, loaded on first visit and behind its sign-in, so the rest of Ki.CL still works if this remote is down. The standalone page places them at its root. `src/standalone` stands in for Ki.CL when it runs alone: it provides the API client and the router.
 - It consumes one remote, `design` (from [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system)), for the components, styles and router. React, the router, react-hook-form, i18next and react-i18next are shared singletons, so the module uses Ki.CL's copies.
-- Sessions belong to the host. The module only sends the session cookie, and if its API answers 401 it asks the visitor to reload. Inside Ki.CL, the portfolio's sign-in and Ki.CL's own session handle the rest. Standalone, `src/standalone` starts an anonymous session with one request to `POST /api/session`, which the dev server's gateway answers by asking Ki.CL-identity for one. The allowance and history follow that session.
+- Sessions belong to the host. The module only sends the session cookie, and if its API answers 401 it asks the visitor to reload. Inside Ki.CL, the portfolio's sign-in and Ki.CL's own session handle the rest. Standalone, `src/standalone` starts an anonymous session with one request to `POST /api/session`, which the dev server's api answers by asking Ki.CL-identity for one. The allowance and history follow that session.
 - `Server/` is Express. It serves the built remote at its own `/client` and the review API at `/api`, and Ki.CL strips its own prefix before forwarding:
   - `POST /reviews` with `{ kind, text }` returns the review with its located edits.
   - `GET /reviews`, `GET /reviews/:id` and `GET /reviews/allowance` back the history and the counter.

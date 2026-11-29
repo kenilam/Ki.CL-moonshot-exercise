@@ -6,8 +6,8 @@ import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { compression } from 'vite-plugin-compression2';
 
-import { gateway } from './src/standalone/gateway';
-import { UNITS } from './src/standalone/units';
+import { api } from './src/standalone/api';
+import { DEV, UNITS } from './src/standalone/units';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envDir = path.resolve(root, '..');
@@ -41,7 +41,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
-      gateway(),
+      api(),
       react(),
       federation({
         name: 'moonshot',
@@ -110,13 +110,9 @@ export default defineConfig(({ command, mode }) => {
         ...route('/api/', service, '/api/'),
         ...route(
           UNITS.design.address,
-          env[UNITS.design.env] || UNITS.design.local
+          env[UNITS.design.env] || UNITS.design.url
         ),
-        ...route(
-          '/assets',
-          env.KICL_CORE_URL || 'http://localhost:3110',
-          '/assets'
-        ),
+        ...route('/assets', env.KICL_CORE_URL || DEV.assets, '/assets'),
       },
     },
     build: {

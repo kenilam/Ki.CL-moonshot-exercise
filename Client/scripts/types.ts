@@ -14,7 +14,7 @@ if (existsSync(envFile)) {
 const folder = path.resolve(root, '@mf-types');
 const UNITS = {
   design: {
-    root: process.env.KICL_DESIGN_URL || 'http://localhost:3200',
+    root: process.env.KICL_DESIGN_URL || 'https://dev.ki-cl.com/design',
     file: 'types',
   },
 };

@@ -2,13 +2,15 @@ const UNITS = {
   design: {
     address: '/design',
     env: 'KICL_DESIGN_URL',
-    local: 'http://localhost:3200',
+    url: 'https://dev.ki-cl.com/design',
   },
   moonshot: {
     address: '/moonshot',
     env: 'KICL_MOONSHOT_URL',
-    local: 'http://localhost:3301',
+    url: 'http://localhost:3301',
   },
 } as const;
 
-export { UNITS };
+const DEV = { assets: 'https://dev.ki-cl.com' } as const;
+
+export { DEV, UNITS };

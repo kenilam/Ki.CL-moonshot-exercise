@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 
 import { Storage } from '@google-cloud/storage';
@@ -30,12 +31,15 @@ async function readRecord(): Promise<CoreRecord> {
     throw new Error('No REGISTRY to find core in.');
   }
 
-  const text =
-    REGISTRY.startsWith('.') || REGISTRY.startsWith('/')
-      ? await readFile(path.join(REGISTRY, RECORD), 'utf8')
-      : (
-          await new Storage().bucket(REGISTRY).file(RECORD).download()
-        )[0].toString('utf8');
+  // Locally, a folder outside every repo, such as ~/.kicl/registry; deployed, the bucket.
+  const text = /^[./~]/.test(REGISTRY)
+    ? await readFile(
+        path.join(REGISTRY.replace(/^~(?=\/)/, os.homedir()), RECORD),
+        'utf8'
+      )
+    : (
+        await new Storage().bucket(REGISTRY).file(RECORD).download()
+      )[0].toString('utf8');
 
   return JSON.parse(text) as CoreRecord;
 }

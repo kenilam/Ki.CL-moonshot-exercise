@@ -10,7 +10,7 @@
     "noUnusedParameters": true,
     "paths": {
       "moonshot/shared/*": ["../Shared/*"],
-      "server/*": ["./*"]
+      "@/*": ["./*"]
     },
     "skipLibCheck": true,
     "strict": true,

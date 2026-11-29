@@ -1,12 +1,17 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
+import {
+  defineConfig,
+  loadEnv,
+  type ProxyOptions,
+  type ServerOptions,
+} from 'vite';
 import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { compression } from 'vite-plugin-compression2';
 
-import { gateway } from './src/standalone/gateway';
+import { api } from './src/standalone/api';
 import { UNITS } from './src/standalone/units';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -31,9 +36,31 @@ const route = (
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, envDir, '');
-  const service =
-    env[UNITS.moonshot.env] ||
-    `http://localhost:${env.MOONSHOT_SERVER_PORT || 3301}`;
+  const read = (name: string) => {
+    const value = env[name];
+
+    if (!value) {
+      throw new Error(`${name} is not set in .env`);
+    }
+
+    return value;
+  };
+  // The dev server's values are read only when it serves, so a build runs without them, as in CI and the image.
+  const serve = command === 'serve';
+  const server = (): ServerOptions => {
+    const service = read(UNITS.moonshot.env);
+
+    return {
+      port: Number(read('PORT')),
+      strictPort: true,
+      proxy: {
+        ...route(UNITS.moonshot.address, service),
+        ...route('/api/', service, '/api/'),
+        ...route(UNITS.design.address, read(UNITS.design.env)),
+        ...route('/assets', read('KICL_CORE_URL'), '/assets'),
+      },
+    };
+  };
 
   return {
     base: './',
@@ -41,7 +68,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
-      gateway(),
+      serve ? api(read('REGISTRY')) : null,
       react(),
       federation({
         name: 'moonshot',
@@ -49,10 +76,9 @@ export default defineConfig(({ command, mode }) => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
-        runtimePlugins:
-          command === 'serve'
-            ? [path.resolve(root, 'src/standalone/remotes.ts')]
-            : [],
+        runtimePlugins: serve
+          ? [path.resolve(root, 'src/standalone/remotes.ts')]
+          : [],
         /*
          * The parts, not a finished route: Ki.CL builds
          * `<Routes>{Introduction}{Compose}{Review}</Routes>` under its portfolio,
@@ -102,23 +128,7 @@ export default defineConfig(({ command, mode }) => {
         { find: /^moonshot\//, replacement: `${path.resolve(root, 'src')}/` },
       ],
     },
-    server: {
-      port: Number(env.PORT) || 3300,
-      strictPort: true,
-      proxy: {
-        ...route(UNITS.moonshot.address, service),
-        ...route('/api/', service, '/api/'),
-        ...route(
-          UNITS.design.address,
-          env[UNITS.design.env] || UNITS.design.local
-        ),
-        ...route(
-          '/assets',
-          env.KICL_CORE_URL || 'http://localhost:3110',
-          '/assets'
-        ),
-      },
-    },
+    server: serve ? server() : {},
     build: {
       modulePreload: false,
       outDir: 'dist',

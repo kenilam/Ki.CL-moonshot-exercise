@@ -2,7 +2,7 @@
 
 A writing reviewer for engineers. Paste a commit message, PR description, README or code comment, and it comes back with specific edits: each one quotes the text it changes, names the rule it applies and says why. You accept or reject each edit and copy the result.
 
-It's built as a federated module of [Ki.CL](https://ki-cl.com), which places its introduction page and the editor beneath it on the site. It also runs on its own at `http://localhost:3300`.
+It's built as a federated module of [Ki.CL](https://ki-cl.com), which places its introduction page and the editor beneath it on the site. It also runs on its own.
 
 ## Using it
 
@@ -21,29 +21,29 @@ Engineers' writing drifts into the same habits: build-up before the point, fille
 
 Node 24 and Yarn 4 (`corepack enable`).
 
-Everything runs on your machine. The dev server places the other units the way Ki.CL does: the design system at `/design`, this repo's server at `/moonshot`, and a small gateway at `/api` that asks Ki.CL-identity for an anonymous session. So identity and the design system have to be running first.
+Everything runs on your machine. The dev server places the other units the way Ki.CL does: the design system at `/design`, this repo's server at `/moonshot`, and a small api at `/api` that asks Ki.CL-identity for an anonymous session. So identity and the design system have to be running first.
 
 1. Start [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity) with `make run` (port 3120), and run `make registry.local` there, which writes its record to `~/.kicl/registry`.
 2. Start [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system) with `make run` (port 3200).
-3. Here, copy `.env.template` to `.env` and set `ANTHROPIC_API_KEY` and `REGISTRY=~/.kicl/registry`. The server reads identity's keys from the registry to check each session.
-4. Run `make start` the first time and `make run` after that.
+3. Here, run `make start`. The first time, it copies `.env.template` to `.env` and stops. Fill in every value: `.env.template` lists the names and `CLAUDE.md` says what each one is. `REGISTRY` is the folder identity wrote its record to; the server reads identity's keys from it to check each session.
+4. Run `make start` again, and `make run` after that.
 
-`make run` downloads the design system's types, then starts the server on `MOONSHOT_SERVER_PORT` (3301), a watch build of the remote, and the page at `http://localhost:3300`. Without `MONGODB_ATLAS_URI` the server keeps reviews in memory.
+`make run` downloads the design system's types, then starts the server on `MOONSHOT_SERVER_PORT`, a watch build of the remote, and the page on `PORT`. Without `MONGODB_ATLAS_URI` the server keeps reviews in memory.
 
-To see the module inside a local Ki.CL, keep `make run` running. Ki.CL loads the remote from the server on port 3301, which serves the build `make run` keeps up to date.
+To see the module inside a local Ki.CL, keep `make run` running. Ki.CL loads the remote from this repo's server, on `MOONSHOT_SERVER_PORT`, which serves the build `make run` keeps up to date.
 
-| Command               | What it does                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------- |
-| `make start`          | Copies `.env.template` if there's no `.env`, installs, then `make run`                |
-| `make run`            | Downloads the types, then the server, the remote's watch build and the page on `PORT` |
-| `make run.server`     | `Server/` on `MOONSHOT_SERVER_PORT`, serving the last build                           |
-| `make test`           | Unit tests                                                                            |
-| `make eval`           | Runs the example texts against the model (costs a call each)                          |
-| `make types`          | Downloads the `design` types into `Client/@mf-types`                                  |
-| `make build`          | Builds the remote into `Client/dist`                                                  |
-| `make run.production` | Builds, then serves the remote and the API from `Server/`                             |
-| `make typecheck`      | `tsc` over both workspaces                                                            |
-| `make lint`           | oxlint                                                                                |
+| Command               | What it does                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `make start`          | Copies `.env.template` and stops if there's no `.env`; otherwise installs, then `make run` |
+| `make run`            | Downloads the types, then the server, the remote's watch build and the page on `PORT`      |
+| `make run.server`     | `Server/` on `MOONSHOT_SERVER_PORT`, serving the last build                                |
+| `make test`           | Unit tests                                                                                 |
+| `make eval`           | Runs the example texts against the model (costs a call each)                               |
+| `make types`          | Downloads the `design` types into `Client/@mf-types`                                       |
+| `make build`          | Builds the remote into `Client/dist`                                                       |
+| `make run.production` | Builds, then serves the remote and the API from `Server/`                                  |
+| `make typecheck`      | `tsc` over both workspaces                                                                 |
+| `make lint`           | oxlint                                                                                     |
 
 ## How the AI is used
 
@@ -62,7 +62,7 @@ Why Opus 5.5: the task is judgment, not volume. It has to tell a filler sentence
 
 - `Client/` is a Vite app and a Module Federation remote called `moonshot`. It exposes its parts rather than a finished route: `./introduction`, `./compose` and `./review`, the three routes, relative to wherever they're placed. Ki.CL renders them under a route of its own, loaded on first visit and behind its sign-in, so the rest of Ki.CL still works if this remote is down. The standalone page places them at its root. `src/standalone` stands in for Ki.CL when it runs alone: it provides the API client and the router.
 - It consumes one remote, `design` (from [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system)), for the components, styles and router. React, the router, react-hook-form, i18next and react-i18next are shared singletons, so the module uses Ki.CL's copies.
-- Sessions belong to the host. The module only sends the session cookie, and if its API answers 401 it asks the visitor to reload. Inside Ki.CL, the portfolio's sign-in and Ki.CL's own session handle the rest. Standalone, `src/standalone` starts an anonymous session with one request to `POST /api/session`, which the dev server's gateway answers by asking Ki.CL-identity for one. The allowance and history follow that session.
+- Sessions belong to the host. The module only sends the session cookie, and if its API answers 401 it asks the visitor to reload. Inside Ki.CL, the portfolio's sign-in and Ki.CL's own session handle the rest. Standalone, `src/standalone` starts an anonymous session with one request to `POST /api/session`, which the dev server's api answers by asking Ki.CL-identity for one. The allowance and history follow that session.
 - `Server/` is Express. It serves the built remote at its own `/client` and the review API at `/api`, and Ki.CL strips its own prefix before forwarding:
   - `POST /reviews` with `{ kind, text }` returns the review with its located edits.
   - `GET /reviews`, `GET /reviews/:id` and `GET /reviews/allowance` back the history and the counter.

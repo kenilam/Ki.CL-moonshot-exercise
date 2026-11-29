@@ -6,9 +6,9 @@ import { Storage } from '@google-cloud/storage';
 import { GoogleAuth } from 'google-auth-library';
 import { createLocalJWKSet, errors, jwtVerify, type JSONWebKeySet } from 'jose';
 
+import * as environment from '@/environment';
 import type { ErrorCode } from 'moonshot/shared/errors';
 
-const REGISTRY = process.env.REGISTRY;
 const RECORD = 'services/identity.json';
 const AUDIENCE = 'ki-cl-subgraphs';
 
@@ -27,18 +27,17 @@ let keys: Promise<ReturnType<typeof createLocalJWKSet>> | null = null;
 let auth: GoogleAuth | undefined;
 
 async function readRecord(): Promise<IdentityRecord> {
-  if (!REGISTRY) {
-    throw new Error('No REGISTRY to find identity in.');
-  }
-
-  // Locally, a folder outside every repo, such as ~/.kicl/registry; deployed, the bucket.
-  const text = /^[./~]/.test(REGISTRY)
+  // Locally, a folder outside every repo; deployed, the bucket.
+  const text = /^[./~]/.test(environment.REGISTRY)
     ? await readFile(
-        path.join(REGISTRY.replace(/^~(?=\/)/, os.homedir()), RECORD),
+        path.join(
+          environment.REGISTRY.replace(/^~(?=\/)/, os.homedir()),
+          RECORD
+        ),
         'utf8'
       )
     : (
-        await new Storage().bucket(REGISTRY).file(RECORD).download()
+        await new Storage().bucket(environment.REGISTRY).file(RECORD).download()
       )[0].toString('utf8');
 
   return JSON.parse(text) as IdentityRecord;

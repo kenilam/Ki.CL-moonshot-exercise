@@ -77,7 +77,7 @@ The browser only talks to the page's own origin. Like Ki.CL, the dev server plac
 
 ## Release
 
-A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-moonshot-develop` trigger, which deploys `ki-cl-moonshot-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-moonshot-main` deploys `ki-cl-moonshot`. Each build stops if the service lets anyone invoke it (`Private`), then sends its English (`Words`) and deploys.
+A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-moonshot-develop` trigger, which deploys `ki-cl-moonshot-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-moonshot-main` deploys `ki-cl-moonshot`. Each build then sends its English (`Words`) and deploys.
 
 The `Words` step runs `scripts/words.mjs`, which sends `Client/src/locales` to Ki.CL-i18n before the deploy. Dev's Ki.CL-i18n translates what's new at once, and production's copies dev's translations, so a change reaches dev first. A failed send doesn't stop the deploy, and the nightly run fills in what's missing. Locally, `make words` sends the same files to `I18N_URL` in `.env`, and `make words.prune` removes keys a release after the code stops reading them.
 

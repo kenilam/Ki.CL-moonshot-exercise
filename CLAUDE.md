@@ -16,18 +16,19 @@ Follow Ki.CL's CLAUDE.md for UI and structure: semantic markup, `design/componen
 - This module can't read Ki.CL's `common` namespace, because standalone has none. Words `common` also has (Close, Remove, the session messages) are written again in `moonshot.json`.
 - The server answers a failed request with a code from `Shared/errors.ts`, and the client shows `error_<code>`. A rule's name and guidance are `rule_<id>` and `rule_guidance_<id>`; the same text is in `Shared/rules.ts` for the prompt, and `Server/locales.test.ts` fails when the two differ.
 - Keys are typed in `Client/types/i18next.d.ts`. It stays outside `src` so it isn't in the types Ki.CL downloads.
-- `Client/@mf-types` is downloaded by `make types`. Don't edit it.
+- `Client/@mf-types` is downloaded by the build. Don't edit it.
 - Into `develop` = squash. The Release workflow fast-forwards `main` to `develop`. Never push to `develop` or `main` directly.
 
 ## Environment
 
-Every value that changes between machines or deployments comes from `.env`, and `.env.template` lists the names, each to be filled in or, where it's optional below, left empty. The dev server (`Client/vite.config.ts`), the service (`Server/environment.ts`), `Client/scripts/types.ts` and `scripts/words.mjs` each read what they need, and stop at startup with `<NAME> is not set in .env` when one is missing. A build needs none of them. On Cloud Run the service's values are set on the service.
+Every value that changes between machines or deployments comes from `.env`, and `.env.template` lists the names, each to be filled in or, where it's optional below, left empty. The dev server and the build (`Client/vite.config.ts`), the service (`Server/environment.ts`) and `scripts/words.mjs` each read what they need, and stop at startup with `<NAME> is not set in .env` when one is missing. A build needs only `KICL_HOST_URL`. On Cloud Run the service's values are set on the service.
 
 - `PORT` is the standalone page's port. `MOONSHOT_SERVER_PORT` is this service's, since the page holds `PORT` locally. Cloud Run sets only `PORT`, and the service takes it there.
 - `REGISTRY` holds identity's record: the page's slim api composes identity from it, and the server checks each session against identity's keys from it. Locally it's a folder outside every repo (a leading `~` is your home folder); deployed, the registry bucket.
-- `KICL_CLIENT_KEY` is the key every service checks first, this one included: the server refuses any request without `x-client-key` matching it (`Server/client-key.ts`). The page's proxy and its own api send it on everything they forward or call, the server sends it when it reads identity's keys, `make types` sends it with each download, and the deploy's `Words` step reads it from the secret named in the `_CLIENT_KEY_SECRET` substitution, so a browser never sees it. It is the key of the environment the URLs point at.
+- `KICL_CLIENT_KEY` is the key every service checks first, this one included: the server refuses any request without `x-client-key` matching it (`Server/client-key.ts`). The page's proxy and its own api send it on everything they forward or call, the server sends it when it reads identity's keys, and the deploy's `Words` step reads it from the secret named in the `_CLIENT_KEY_SECRET` substitution, so a browser never sees it. It is the key of the environment the URLs point at.
+- `KICL_HOST_URL` is the host the build reads the types of the design system through, at `/design/client/@mf-types.zip`, since the host adds the client key and the build never holds it. Locally it's dev's, `https://dev.ki-cl.com`; the deploy passes the `_HOST_URL` substitution as a build argument, dev's or production's. The image stops when the build made no `@mf-types.zip` of its own, because the federation plugin only logs a failed type build.
 - `KICL_I18N_URL` is Ki.CL-i18n's root, dev's by default, where `make words` sends this repo's English.
-- `KICL_DESIGN_URL` is the design system the page places at `/design`, and where `make types` downloads its types. `KICL_CORE_URL` is core, for `/assets`. `KICL_MOONSHOT_URL` is this repo's own service, for `/moonshot` and `/api/`.
+- `KICL_DESIGN_URL` is the design system the page places at `/design`. `KICL_CORE_URL` is core, for `/assets`. `KICL_MOONSHOT_URL` is this repo's own service, for `/moonshot` and `/api/`.
 - `ANTHROPIC_API_KEY` is the key the reviews run on. `ANTHROPIC_WORKSPACE_ID` is optional, for a key that isn't scoped to a workspace. `MOONSHOT_MODEL` and `MOONSHOT_DAILY_ALLOWANCE` keep the defaults in code when they're empty.
 - `MONGODB_ATLAS_URI` is optional, named as in Ki.CL-core so a deploy reuses the same secrets. Left empty, reviews are kept in memory; set, `MONGODB_DATABASE` names the database.
 

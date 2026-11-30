@@ -21,7 +21,7 @@ run:
 	@scripts/free-port.sh $(call env,PORT)
 	@scripts/free-port.sh $(call env,MOONSHOT_SERVER_PORT)
 	@echo ⌛ running development...
-	yarn run types; yarn run serve & yarn run build:watch & yarn run development
+	yarn run serve & yarn run build:watch & yarn run development
 
 run.production:
 	@scripts/free-port.sh $(call env,PORT)
@@ -37,11 +37,6 @@ start:
 typecheck:
 	@echo ⌛ type checking...
 	yarn run typecheck
-	@echo done
-
-types:
-	@echo ⌛ fetching remote types...
-	yarn run types
 	@echo done
 
 run.server:

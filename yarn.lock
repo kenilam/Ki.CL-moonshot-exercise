@@ -1340,6 +1340,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@module-federation/dts-plugin@patch:@module-federation/dts-plugin@npm%3A2.9.2#~/.yarn/patches/@module-federation-dts-plugin-npm-2.9.2-589b35e0db.patch":
+  version: 2.9.2
+  resolution: "@module-federation/dts-plugin@patch:@module-federation/dts-plugin@npm%3A2.9.2#~/.yarn/patches/@module-federation-dts-plugin-npm-2.9.2-589b35e0db.patch::version=2.9.2&hash=478ab9"
+  dependencies:
+    "@module-federation/error-codes": "npm:2.9.2"
+    "@module-federation/managers": "npm:2.9.2"
+    "@module-federation/sdk": "npm:2.9.2"
+    "@module-federation/third-party-dts-extractor": "npm:2.9.2"
+    adm-zip: "npm:^0.6.1"
+    isomorphic-ws: "npm:5.0.0"
+    undici: "npm:7.29.1"
+    ws: "npm:8.21.3"
+  peerDependencies:
+    typescript: ^4.9.0 || ^5.0.0 || ^6.0.0 || ^7.0.0
+    vue-tsc: ">=1.0.24"
+  peerDependenciesMeta:
+    vue-tsc:
+      optional: true
+  checksum: 10c0/53adde87c83ffd406ab56f5cfa015943e98e15301629972f16ca8194aa7b6dffdb9c0f9cc5d9a95df4fa2f55c73b316ef5e23f2ab28d25cd56fff276bc331887
+  languageName: node
+  linkType: hard
+
 "@module-federation/error-codes@npm:2.9.2":
   version: 2.9.2
   resolution: "@module-federation/error-codes@npm:2.9.2"

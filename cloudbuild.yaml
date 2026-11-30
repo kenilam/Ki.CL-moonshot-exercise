@@ -2,7 +2,7 @@
 steps:
   - id: Build
     name: gcr.io/cloud-builders/docker
-    args: ['build', '--no-cache', '-t', '$_IMAGE', '.', '-f', 'Dockerfile']
+    args: ['build', '--no-cache', '--build-arg', 'KICL_HOST_URL=$_HOST_URL', '-t', '$_IMAGE', '.', '-f', 'Dockerfile']
 
   - id: Push
     name: gcr.io/cloud-builders/docker
@@ -39,6 +39,7 @@ substitutions:
   _DEPLOY_REGION: us-central1
   _SERVICE_NAME: ki-cl-moonshot-dev
   _REGISTRY_BUCKET: ki-cl-registry-dev
+  _HOST_URL: https://dev.ki-cl.com
   _LOCALES: Client/src/locales
   _IMAGE: ${_AR_HOSTNAME}/${PROJECT_ID}/${_AR_REPOSITORY}/ki.cl-moonshot-exercise/${_SERVICE_NAME}:${COMMIT_SHA}
 

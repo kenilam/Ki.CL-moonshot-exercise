@@ -15,9 +15,6 @@ const SESSION_ENDED = 'kicl:session-ended';
 
 const REPOSITORY = 'https://github.com/kenilam/Ki.CL-moonshot-exercise';
 
-/** Where a client token is asked for: the mail button there opens the contact form. */
-const TOKEN_REQUEST = 'https://ki-cl.com';
-
 /** A page's own box: full width, and clear of Ki.CL's global header when there is one. */
 const PAGE_CLASS_NAMES = [
   'kicl-inline-size-full',
@@ -48,5 +45,4 @@ export {
   REPOSITORY,
   REVIEW_PATH,
   SESSION_ENDED,
-  TOKEN_REQUEST,
 };

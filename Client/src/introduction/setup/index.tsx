@@ -7,12 +7,11 @@ import { Heading, Layout, Markdown, Text } from 'design/components';
 import { useTranslation } from 'design/hooks';
 
 // Constants
-import { REPOSITORY, TOKEN_REQUEST } from 'moonshot/constants';
+import { REPOSITORY } from 'moonshot/constants';
 
 const COMMANDS = [
   `git clone ${REPOSITORY}.git`,
   'cd Ki.CL-moonshot-exercise',
-  'cp .env.template .env   # then set KICL_CLIENT_TOKEN',
   'make start',
 ].join('\n');
 
@@ -26,9 +25,7 @@ const Setup: React.FunctionComponent = () => {
           {t('title', { context: 'setup' })}
         </Heading>
         <Text is='p'>
-          <Markdown>
-            {t('introduction.setup.token', { token_request: TOKEN_REQUEST })}
-          </Markdown>
+          <Markdown>{t('introduction.setup.requirements')}</Markdown>
         </Text>
         <Text is='pre'>
           <Text is='code'>{COMMANDS}</Text>

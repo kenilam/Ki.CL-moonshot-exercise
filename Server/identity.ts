@@ -3,7 +3,6 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { Storage } from '@google-cloud/storage';
-import { GoogleAuth } from 'google-auth-library';
 import { createLocalJWKSet, errors, jwtVerify, type JSONWebKeySet } from 'jose';
 
 import * as clientKey from '@/client-key';
@@ -11,7 +10,6 @@ import * as environment from '@/environment';
 import type { ErrorCode } from 'moonshot/shared/errors';
 
 const RECORD = 'services/identity.json';
-const AUDIENCE = 'ki-cl-subgraphs';
 
 type IdentityRecord = { url: string; jwks: string };
 
@@ -25,7 +23,6 @@ class IdentityError extends Error {
 }
 
 let keys: Promise<ReturnType<typeof createLocalJWKSet>> | null = null;
-let auth: GoogleAuth | undefined;
 
 async function readRecord(): Promise<IdentityRecord> {
   // Locally, a folder outside every repo; deployed, the bucket.
@@ -50,16 +47,6 @@ async function fetchKeys(): Promise<ReturnType<typeof createLocalJWKSet>> {
   const headers = new Headers({
     [clientKey.HEADER]: environment.KICL_CLIENT_KEY,
   });
-
-  if (address.protocol === 'https:') {
-    auth ??= new GoogleAuth();
-    const client = await auth.getIdTokenClient(AUDIENCE);
-
-    headers.set(
-      'X-Serverless-Authorization',
-      `Bearer ${await client.idTokenProvider.fetchIdToken(AUDIENCE)}`
-    );
-  }
 
   const response = await fetch(address, { headers });
 

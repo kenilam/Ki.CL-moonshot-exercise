@@ -7,7 +7,6 @@
     "@anthropic-ai/sdk": "^0.131.0",
     "@google-cloud/storage": "^7.21.0",
     "express": "5.2.1",
-    "google-auth-library": "^11.1.0",
     "jose": "^6.2.18",
     "mongodb": "^7.7.0",
     "zod": "^4.6.5"

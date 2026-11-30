@@ -17,14 +17,21 @@ import { UNITS } from './src/standalone/units';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envDir = path.resolve(root, '..');
 
-const route = (
-  address: string,
-  target: string,
-  to = ''
-): Record<string, ProxyOptions> => {
+const route = ({
+  address,
+  target,
+  key,
+  to = '',
+}: {
+  address: string;
+  target: string;
+  key: string;
+  to?: string;
+}): Record<string, ProxyOptions> => {
   return {
     [address]: {
       changeOrigin: true,
+      headers: { 'x-client-key': key },
       target,
       ws: true,
       rewrite: (requested) => {
@@ -48,16 +55,26 @@ export default defineConfig(({ command, mode }) => {
   // The dev server's values are read only when it serves, so a build runs without them, as in CI and the image.
   const serve = command === 'serve';
   const server = (): ServerOptions => {
+    const key = read('KICL_CLIENT_KEY');
     const service = read(UNITS.moonshot.env);
 
     return {
       port: Number(read('PORT')),
       strictPort: true,
       proxy: {
-        ...route(UNITS.moonshot.address, service),
-        ...route('/api/', service, '/api/'),
-        ...route(UNITS.design.address, read(UNITS.design.env)),
-        ...route('/assets', read('KICL_CORE_URL'), '/assets'),
+        ...route({ address: UNITS.moonshot.address, target: service, key }),
+        ...route({ address: '/api/', target: service, key, to: '/api/' }),
+        ...route({
+          address: UNITS.design.address,
+          target: read(UNITS.design.env),
+          key,
+        }),
+        ...route({
+          address: '/assets',
+          target: read('KICL_CORE_URL'),
+          key,
+          to: '/assets',
+        }),
       },
     };
   };
@@ -68,7 +85,9 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
-      serve ? api(read('REGISTRY')) : null,
+      serve
+        ? api({ registry: read('REGISTRY'), key: read('KICL_CLIENT_KEY') })
+        : null,
       react(),
       federation({
         name: 'moonshot',

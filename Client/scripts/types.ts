@@ -22,6 +22,7 @@ const read = (name: string) => {
 };
 
 const folder = path.resolve(root, '@mf-types');
+const headers = { 'x-client-key': read('KICL_CLIENT_KEY') };
 const UNITS = {
   design: { root: read('KICL_DESIGN_URL'), file: 'types' },
 };
@@ -33,7 +34,7 @@ for (const [alias, unit] of Object.entries(UNITS)) {
   };
   const [zip, api] = await Promise.all(
     [urls.zip, urls.api].map((url) => {
-      return fetch(url);
+      return fetch(url, { headers });
     })
   );
 
@@ -53,7 +54,10 @@ for (const [alias, unit] of Object.entries(UNITS)) {
   execFileSync('unzip', ['-q', '-o', archive, '-d', target]);
 
   if (api.ok) {
-    writeFileSync(path.join(folder, `${alias}/apis.d.ts`), await api.text());
+    writeFileSync(
+      path.join(folder, `${alias}/apis.d.ts`),
+      (await api.text()).replaceAll('REMOTE_ALIAS_IDENTIFIER', alias)
+    );
   }
 
   console.log(`Types for ${alias} from ${urls.zip}`);

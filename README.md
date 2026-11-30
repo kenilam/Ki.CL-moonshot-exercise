@@ -70,7 +70,7 @@ Why Opus 5.5: the task is judgment, not volume. It has to tell a filler sentence
 - The words on screen are in `Client/src/locales/en-US/moonshot.json`, read through i18next as the `moonshot` namespace. Inside Ki.CL they come from Ki.CL-i18n's database, sent there from that file by `make words` and by each deploy, so they can change without a release. On the page, the file is bundled. The rules' names and guidance are in that file and in `Shared/rules.ts`, because the prompt is the model's and stays in English on the server; a test checks the two match.
 - The server checks the visitor's access token itself, since it isn't behind Ki.CL-api. It fetches Ki.CL-identity's public keys at `/.well-known/jwks.json` under `KICL_IDENTITY_URL` and verifies the token's signature and expiry. An unknown key fetches them once more, for a key identity has just rotated.
 - Each user gets 20 reviews a day, counted in Mongo so a second instance can't get around it. Text is capped at 8,000 characters.
-- Reviews are stored in Ki.CL-core's database (`test` locally, `production` in production), in a `moonshot_reviews` collection beside the API's.
+- Reviews are stored in Ki.CL-core's database (`test` locally, `production` in production), in a `moonshot_reviews` collection beside the API's. When an account is deleted, Ki.CL-identity's account-deleted event reaches `/internal/accounts/deleted` and that person's reviews go.
 
 The browser only talks to the page's own origin. Like Ki.CL, the dev server places each unit under its own address and strips that address before forwarding.
 

@@ -5,9 +5,11 @@ import { fileURLToPath } from 'node:url';
 
 import express from 'express';
 
+import * as accounts from './accounts';
 import { reviews } from './api/reviews';
 import * as clientKey from './client-key';
 import { precompressed } from './precompressed';
+import * as push from './push';
 import { MAX_LENGTH } from 'moonshot/shared/review';
 import { RULES } from 'moonshot/shared/rules';
 import { createStore } from './store';
@@ -31,6 +33,14 @@ app.get('/health', async (_request, response) => {
   response.status(503).json({ status: 'unavailable' });
 });
 
+// Before the key check, which a Pub/Sub push can't pass: the route takes its push token instead.
+app.post(
+  '/internal/accounts/deleted',
+  push.check,
+  express.json(),
+  accounts.deleted(store)
+);
+
 app.use(clientKey.check);
 
 app.get('/api/rules', (_request, response) => {
@@ -43,11 +53,6 @@ app.use(
   express.json({ limit: MAX_LENGTH * 4 }),
   reviews(store)
 );
-
-// Module Federation hosts look for @mf-types.zip by default.
-app.get('/client/@mf-types.zip', (_request, response) => {
-  response.sendFile(`${DIST}/@mf-types.zip`);
-});
 
 app.use(
   '/client',

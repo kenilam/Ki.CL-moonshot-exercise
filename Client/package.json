@@ -7,8 +7,7 @@
     "build": "vite build",
     "dev": "vite dev",
     "test": "tsx --tsconfig tsconfig.json --test 'src/**/*.test.ts'",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "types": "tsx scripts/types.ts"
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@hookform/resolvers": "5.5.7",

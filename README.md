@@ -28,18 +28,17 @@ Everything runs on your machine. The dev server places the other units the way K
 3. Here, run `make start`. The first time, it copies `.env.template` to `.env` and stops. Fill in every value: `.env.template` lists the names and `CLAUDE.md` says what each one is. `REGISTRY` is the folder identity wrote its record to; the server reads identity's keys from it to check each session.
 4. Run `make start` again, and `make run` after that.
 
-`make run` downloads the design system's types, then starts the server on `MOONSHOT_SERVER_PORT`, a watch build of the remote, and the page on `PORT`. Without `MONGODB_ATLAS_URI` the server keeps reviews in memory.
+`make run` starts the server on `MOONSHOT_SERVER_PORT`, a watch build of the remote, and the page on `PORT`. The build downloads the design system's types through the host in `KICL_HOST_URL`, dev's by default. Without `MONGODB_ATLAS_URI` the server keeps reviews in memory.
 
 To see the module inside a local Ki.CL, keep `make run` running. Ki.CL loads the remote from this repo's server, on `MOONSHOT_SERVER_PORT`, which serves the build `make run` keeps up to date.
 
 | Command               | What it does                                                                               |
 | --------------------- | ------------------------------------------------------------------------------------------ |
 | `make start`          | Copies `.env.template` and stops if there's no `.env`; otherwise installs, then `make run` |
-| `make run`            | Downloads the types, then the server, the remote's watch build and the page on `PORT`      |
+| `make run`            | The server, the remote's watch build and the page on `PORT`                                |
 | `make run.server`     | `Server/` on `MOONSHOT_SERVER_PORT`, serving the last build                                |
 | `make test`           | Unit tests                                                                                 |
 | `make eval`           | Runs the example texts against the model (costs a call each)                               |
-| `make types`          | Downloads the `design` types into `Client/@mf-types`                                       |
 | `make build`          | Builds the remote into `Client/dist`                                                       |
 | `make run.production` | Builds, then serves the remote and the API from `Server/`                                  |
 | `make typecheck`      | `tsc` over both workspaces                                                                 |

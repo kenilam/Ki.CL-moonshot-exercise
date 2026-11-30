@@ -26,11 +26,14 @@ Every value that changes between machines or deployments comes from `.env`, and 
 - `PORT` is the page's port. `MOONSHOT_SERVER_PORT` is this service's, since the page holds `PORT` locally. Cloud Run sets only `PORT`, and the service takes it there.
 - `KICL_IDENTITY_URL` is Ki.CL-identity's root, dev's by default: the page's api composes identity from it, and the server checks each session against the keys at its `/.well-known/jwks.json`.
 - `KICL_CLIENT_KEY` is the key every service checks first, this one included: the server refuses any request without `x-client-key` matching it (`Server/client-key.ts`). The page's proxy and its own api send it on everything they forward or call, the server sends it when it reads identity's keys, and the deploy's `Words` step reads it from the secret named in the `_CLIENT_KEY_SECRET` substitution, so a browser never sees it. It is the key of the environment the URLs point at.
+- `PUSH_SERVICE_ACCOUNT`, optional, is the account Pub/Sub signs its pushes as. Empty, as locally, a push needs the client key like any other request.
 - `KICL_HOST_URL` is the host the build reads the types of the design system through, at `/design/client/@mf-types.zip`, since the host adds the client key and the build never holds it. Locally it's dev's, `https://dev.ki-cl.com`; the deploy passes the `_HOST_URL` substitution as a build argument, dev's or production's. The image stops when the build made no `@mf-types.zip` of its own, because the federation plugin only logs a failed type build.
 - `KICL_I18N_URL` is Ki.CL-i18n's root, dev's by default, where `make words` sends this repo's English.
 - `KICL_DESIGN_URL` is the design system the page places at `/design`. `KICL_CORE_URL` is core, for `/assets`. `KICL_MOONSHOT_URL` is this repo's own service, for `/moonshot` and `/api/`.
 - `ANTHROPIC_API_KEY` is the key the reviews run on. `ANTHROPIC_WORKSPACE_ID` is optional, for a key that isn't scoped to a workspace. `MOONSHOT_MODEL` and `MOONSHOT_DAILY_ALLOWANCE` keep the defaults in code when they're empty.
 - `MONGODB_ATLAS_URI` is optional, named as in Ki.CL-core so a deploy reuses the same secrets. Left empty, reviews are kept in memory; set, `MONGODB_DATABASE` names the database.
+
+When an account is deleted, Ki.CL-identity publishes `{ userGUID, email, at }` with the attribute `event: account-deleted` to the `accounts` topic (`accounts-dev` for dev), which pushes it to `POST /internal/accounts/deleted` (`Server/accounts.ts`), and the store deletes that person's reviews. Pub/Sub can't send the client key, so that route also takes a push token signed as `PUSH_SERVICE_ACCOUNT` for the service's own address (`Server/push.ts`). Locally identity posts the same JSON there, with the key, once its `ACCOUNTS_URLS` names this service. An event that can't be read is acknowledged, so Pub/Sub doesn't retry it forever; a failed delete answers 500, so it does.
 
 ## The page
 

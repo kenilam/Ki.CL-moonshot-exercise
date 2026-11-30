@@ -5,6 +5,8 @@ interface Store {
   get(userGUID: string, id: string): Promise<Review | null>;
   list(userGUID: string, limit: number): Promise<Summary[]>;
   countSince(userGUID: string, since: Date): Promise<number>;
+  /** Deletes every review of a deleted account. */
+  forget(userGUID: string): Promise<void>;
   /** Whether the store can still answer, for the health check. */
   healthy(): Promise<boolean>;
 }

@@ -32,6 +32,12 @@ class MemoryStore implements Store {
     }).length;
   }
 
+  async forget(userGUID: string) {
+    this.#reviews = this.#reviews.filter((review) => {
+      return review.userGUID !== userGUID;
+    });
+  }
+
   async healthy() {
     return true;
   }

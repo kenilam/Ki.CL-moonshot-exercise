@@ -28,6 +28,8 @@ export const PORT = Number(read('MOONSHOT_SERVER_PORT', 'PORT'));
 
 export const KICL_IDENTITY_URL = read('KICL_IDENTITY_URL');
 export const KICL_CLIENT_KEY = read('KICL_CLIENT_KEY');
+export const PUSH_SERVICE_ACCOUNT =
+  process.env.PUSH_SERVICE_ACCOUNT || undefined;
 
 export const MONGODB = process.env.MONGODB_ATLAS_URI
   ? {

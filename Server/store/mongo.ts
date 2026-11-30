@@ -102,6 +102,10 @@ class MongoStore implements Store {
     return documents.map(toReview).map(summarise);
   }
 
+  async forget(userGUID: string) {
+    await (await this.#reviews).deleteMany({ userGUID });
+  }
+
   async countSince(userGUID: string, since: Date) {
     return (await this.#reviews).countDocuments({
       createdAt: { $gte: since },

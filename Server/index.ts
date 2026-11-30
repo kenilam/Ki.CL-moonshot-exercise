@@ -21,8 +21,6 @@ const DIST = path.resolve(root, 'Client/dist');
 const app = express();
 const store = createStore();
 
-app.use(clientKey.check);
-
 app.get('/health', async (_request, response) => {
   if (await store.healthy()) {
     response.status(200).json({ status: 'ok' });
@@ -32,6 +30,8 @@ app.get('/health', async (_request, response) => {
 
   response.status(503).json({ status: 'unavailable' });
 });
+
+app.use(clientKey.check);
 
 app.get('/api/rules', (_request, response) => {
   response.json(RULES);

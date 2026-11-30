@@ -6,6 +6,7 @@ import { Storage } from '@google-cloud/storage';
 import { GoogleAuth } from 'google-auth-library';
 import { createLocalJWKSet, errors, jwtVerify, type JSONWebKeySet } from 'jose';
 
+import * as clientKey from '@/client-key';
 import * as environment from '@/environment';
 import type { ErrorCode } from 'moonshot/shared/errors';
 
@@ -46,7 +47,9 @@ async function readRecord(): Promise<IdentityRecord> {
 async function fetchKeys(): Promise<ReturnType<typeof createLocalJWKSet>> {
   const { url, jwks } = await readRecord();
   const address = new URL(jwks, url);
-  const headers = new Headers();
+  const headers = new Headers({
+    [clientKey.HEADER]: environment.KICL_CLIENT_KEY,
+  });
 
   if (address.protocol === 'https:') {
     auth ??= new GoogleAuth();

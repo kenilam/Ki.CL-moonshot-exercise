@@ -12,7 +12,7 @@ import { SESSION_ENDED } from 'moonshot/constants';
 // Hooks
 import type { TFunction } from 'design/hooks';
 
-// Beside the remote's own files, two levels above its chunks; the standalone dev server proxies `/api`.
+// Beside the remote's own files, two levels above its chunks; the page's dev server proxies `/api`.
 const RELATIVE = '../../api';
 const BASE = import.meta.env.DEV
   ? '/api'
@@ -50,9 +50,9 @@ async function request<Result>(
   const body = await readJson(response);
 
   /*
-   * The session is the host's: Ki.CL, or the standalone shell, starts and
+   * The session is the host's: Ki.CL, or the page, starts and
    * renews it. A 401 means it ended or was revoked, so the host is told and
-   * takes over: a sign-in in Ki.CL, a new session standalone.
+   * takes over: a sign-in in Ki.CL, a new session on the page.
    */
   if (response.status === 401) {
     dispatchEvent(new Event(SESSION_ENDED));

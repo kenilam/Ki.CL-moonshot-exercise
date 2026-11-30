@@ -87,8 +87,8 @@
     },
     "setup": {
       "local": "The [README]({{readme}}) covers the setup in more detail, the tests and the eval.",
-      "open": "The first `make start` copies `.env.template` to `.env` and stops. Fill in every value: `REGISTRY` is the folder identity wrote its record to, and `KICL_CLIENT_KEY` is any string you choose, the same in all three repos. Then run `make start` again and open the page on the `PORT` you set, in Chrome or Firefox. Safari doesn’t keep the API’s secure cookies on localhost.",
-      "requirements": "It runs on your machine, with [Node 24](https://nodejs.org), [Yarn 4](https://yarnpkg.com) and your own [Anthropic API key](https://platform.claude.com/settings/keys). The page gets its session from [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity) and its components from [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system), so start both first: `make run` in each, and `make registry.local` in identity."
+      "open": "The first `make start` copies `.env.template` to `.env` and stops. Fill in every value: `KICL_IDENTITY_URL` points at the identity you started, and `KICL_CLIENT_KEY` is any string you choose, the same in all three repos. Then run `make start` again and open the page on the `PORT` you set, in Chrome or Firefox. Safari doesn’t keep the API’s secure cookies on localhost.",
+      "requirements": "It runs on your machine, with [Node 24](https://nodejs.org), [Yarn 4](https://yarnpkg.com) and your own [Anthropic API key](https://platform.claude.com/settings/keys). The page gets its session from [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity) and its components from [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system), so start both first, with `make run` in each."
     }
   },
   "kind_comment": "Code comment",

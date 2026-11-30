@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 
 import { reviews } from './api/reviews';
+import * as clientKey from './client-key';
 import { precompressed } from './precompressed';
 import { MAX_LENGTH } from 'moonshot/shared/review';
 import { RULES } from 'moonshot/shared/rules';
@@ -19,6 +20,8 @@ const DIST = path.resolve(root, 'Client/dist');
 
 const app = express();
 const store = createStore();
+
+app.use(clientKey.check);
 
 app.get('/health', async (_request, response) => {
   if (await store.healthy()) {

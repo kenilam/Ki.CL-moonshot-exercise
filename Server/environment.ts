@@ -27,6 +27,7 @@ const read = (...names: string[]) => {
 export const PORT = Number(read('MOONSHOT_SERVER_PORT', 'PORT'));
 
 export const REGISTRY = read('REGISTRY');
+export const KICL_CLIENT_KEY = read('KICL_CLIENT_KEY');
 
 export const MONGODB = process.env.MONGODB_ATLAS_URI
   ? {

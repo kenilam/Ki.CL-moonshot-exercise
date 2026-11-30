@@ -22,7 +22,7 @@ import { Review } from 'moonshot/review';
  * Stands in for Ki.CL when this runs on its own: the session and the router,
  * with the module at the path Ki.CL gives it.
  */
-const Standalone: React.FunctionComponent = () => {
+const App: React.FunctionComponent = () => {
   /*
    * Ki.CL's header applies the theme - the system's, or the one picked - by
    * calling this; without that header, the stand-in does it.
@@ -46,4 +46,4 @@ const Standalone: React.FunctionComponent = () => {
   );
 };
 
-export { Standalone };
+export { App };

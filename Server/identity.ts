@@ -1,17 +1,8 @@
-import { readFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-
-import { Storage } from '@google-cloud/storage';
 import { createLocalJWKSet, errors, jwtVerify, type JSONWebKeySet } from 'jose';
 
 import * as clientKey from '@/client-key';
 import * as environment from '@/environment';
 import type { ErrorCode } from 'moonshot/shared/errors';
-
-const RECORD = 'services/identity.json';
-
-type IdentityRecord = { url: string; jwks: string };
 
 class IdentityError extends Error {
   constructor(
@@ -24,26 +15,11 @@ class IdentityError extends Error {
 
 let keys: Promise<ReturnType<typeof createLocalJWKSet>> | null = null;
 
-async function readRecord(): Promise<IdentityRecord> {
-  // Locally, a folder outside every repo; deployed, the bucket.
-  const text = /^[./~]/.test(environment.REGISTRY)
-    ? await readFile(
-        path.join(
-          environment.REGISTRY.replace(/^~(?=\/)/, os.homedir()),
-          RECORD
-        ),
-        'utf8'
-      )
-    : (
-        await new Storage().bucket(environment.REGISTRY).file(RECORD).download()
-      )[0].toString('utf8');
-
-  return JSON.parse(text) as IdentityRecord;
-}
-
 async function fetchKeys(): Promise<ReturnType<typeof createLocalJWKSet>> {
-  const { url, jwks } = await readRecord();
-  const address = new URL(jwks, url);
+  const address = new URL(
+    '/.well-known/jwks.json',
+    environment.KICL_IDENTITY_URL
+  );
   const headers = new Headers({
     [clientKey.HEADER]: environment.KICL_CLIENT_KEY,
   });

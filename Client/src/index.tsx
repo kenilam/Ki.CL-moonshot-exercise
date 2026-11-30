@@ -5,7 +5,7 @@ import ReactDOM from 'react-dom/client';
 import 'design/core';
 
 // App
-import { Standalone } from './app';
+import { App } from './app';
 
 // Translations
 import { ready } from './i18n';
@@ -23,7 +23,7 @@ const mount = async () => {
   if (appRoot) {
     ReactDOM.createRoot(appRoot).render(
       <StrictMode>
-        <Standalone />
+        <App />
       </StrictMode>
     );
   }

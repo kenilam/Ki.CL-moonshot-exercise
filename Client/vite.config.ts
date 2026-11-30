@@ -1,45 +1,15 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {
-  defineConfig,
-  loadEnv,
-  type ProxyOptions,
-  type ServerOptions,
-} from 'vite';
+import { defineConfig, loadEnv, type ServerOptions } from 'vite';
 import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { compression } from 'vite-plugin-compression2';
 
-import { api } from './src/standalone/api';
-import { UNITS } from './src/standalone/units';
+import { api } from './api';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envDir = path.resolve(root, '..');
-
-const route = ({
-  address,
-  target,
-  key,
-  to = '',
-}: {
-  address: string;
-  target: string;
-  key: string;
-  to?: string;
-}): Record<string, ProxyOptions> => {
-  return {
-    [address]: {
-      changeOrigin: true,
-      headers: { 'x-client-key': key },
-      target,
-      ws: true,
-      rewrite: (requested) => {
-        return `${to}${requested.slice(address.length)}`;
-      },
-    },
-  };
-};
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, envDir, '');
@@ -69,26 +39,33 @@ export default defineConfig(({ command, mode }) => {
     };
   };
   const server = (): ServerOptions => {
-    const key = read('KICL_CLIENT_KEY');
-    const service = read(UNITS.moonshot.env);
+    const proxy = {
+      changeOrigin: true,
+      headers: { 'x-client-key': read('KICL_CLIENT_KEY') },
+      ws: true,
+    };
+    const service = read('KICL_MOONSHOT_URL');
 
     return {
       port: Number(read('PORT')),
       strictPort: true,
       proxy: {
-        ...route({ address: UNITS.moonshot.address, target: service, key }),
-        ...route({ address: '/api/', target: service, key, to: '/api/' }),
-        ...route({
-          address: UNITS.design.address,
-          target: read(UNITS.design.env),
-          key,
-        }),
-        ...route({
-          address: '/assets',
-          target: read('KICL_CORE_URL'),
-          key,
-          to: '/assets',
-        }),
+        '/moonshot': {
+          ...proxy,
+          target: service,
+          rewrite: (requested) => {
+            return requested.replace(/^\/moonshot/, '');
+          },
+        },
+        '/api/': { ...proxy, target: service },
+        '/design': {
+          ...proxy,
+          target: read('KICL_DESIGN_URL'),
+          rewrite: (requested) => {
+            return requested.replace(/^\/design/, '');
+          },
+        },
+        '/assets': { ...proxy, target: read('KICL_CORE_URL') },
       },
     };
   };
@@ -100,7 +77,12 @@ export default defineConfig(({ command, mode }) => {
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
       serve
-        ? api({ registry: read('REGISTRY'), key: read('KICL_CLIENT_KEY') })
+        ? api({
+            services: {
+              identity: read('KICL_IDENTITY_URL'),
+            },
+            key: read('KICL_CLIENT_KEY'),
+          })
         : null,
       react(),
       federation({
@@ -109,9 +91,6 @@ export default defineConfig(({ command, mode }) => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
-        runtimePlugins: serve
-          ? [path.resolve(root, 'src/standalone/remotes.ts')]
-          : [],
         /*
          * The parts, not a finished route: Ki.CL builds
          * `<Routes>{Introduction}{Compose}{Review}</Routes>` under its portfolio,
@@ -122,7 +101,7 @@ export default defineConfig(({ command, mode }) => {
           './introduction': './src/introduction/index.tsx',
           './review': './src/review/index.tsx',
         },
-        // Where a consumer places it; Ki.CL and the standalone page point it at their own addresses.
+        // Where a consumer places them; Ki.CL points them at its own addresses.
         remotes: {
           design: {
             type: 'module',

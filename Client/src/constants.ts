@@ -9,7 +9,7 @@ const REVIEW_PATH = 'writing-review';
 
 /**
  * Fired on `window` when moonshot's API answers 401. The host listens and shows
- * its sign-in; the standalone shell starts a new session.
+ * its sign-in; the page starts a new session.
  */
 const SESSION_ENDED = 'kicl:session-ended';
 

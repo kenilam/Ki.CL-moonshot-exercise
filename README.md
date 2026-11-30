@@ -23,9 +23,9 @@ Node 24 and Yarn 4 (`corepack enable`).
 
 Everything runs on your machine. The dev server places the other units the way Ki.CL does: the design system at `/design`, this repo's server at `/moonshot`, and a small api at `/api` that asks Ki.CL-identity for an anonymous session. So identity and the design system have to be running first.
 
-1. Start [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity) with `make run` (port 3120), and run `make registry.local` there, which writes its record to `~/.kicl/registry`.
+1. Start [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity) with `make run` (port 3120).
 2. Start [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system) with `make run` (port 3200).
-3. Here, run `make start`. The first time, it copies `.env.template` to `.env` and stops. Fill in every value: `.env.template` lists the names and `CLAUDE.md` says what each one is. `REGISTRY` is the folder identity wrote its record to; the server reads identity's keys from it to check each session.
+3. Here, run `make start`. The first time, it copies `.env.template` to `.env` and stops. Fill in every value: `.env.template` lists the names and `CLAUDE.md` says what each one is. `KICL_IDENTITY_URL` is the identity you started, `http://localhost:3120`: the page's api asks it for sessions, and the server checks each session against its keys.
 4. Run `make start` again, and `make run` after that.
 
 `make run` starts the server on `MOONSHOT_SERVER_PORT`, a watch build of the remote, and the page on `PORT`. The build downloads the design system's types through the host in `KICL_HOST_URL`, dev's by default. Without `MONGODB_ATLAS_URI` the server keeps reviews in memory.
@@ -59,16 +59,16 @@ Why Opus 5.5: the task is judgment, not volume. It has to tell a filler sentence
 
 ## How it fits together
 
-- `Client/` is a Vite app and a Module Federation remote called `moonshot`. It exposes its parts rather than a finished route: `./introduction`, `./compose` and `./review`, the three routes, relative to wherever they're placed. Ki.CL renders them under a route of its own, loaded on first visit and behind its sign-in, so the rest of Ki.CL still works if this remote is down. The standalone page places them at its root. `src/standalone` stands in for Ki.CL when it runs alone: it provides the API client and the router.
+- `Client/` is a Vite app and a Module Federation remote called `moonshot`. It exposes its parts rather than a finished route: `./introduction`, `./compose` and `./review`, the three routes, relative to wherever they're placed. Ki.CL renders them under a route of its own, loaded on first visit and behind its sign-in, so the rest of Ki.CL still works if this remote is down. The page places them at its root and stands in for Ki.CL when the module runs alone: it provides the API client and the router.
 - It consumes one remote, `design` (from [Ki.CL-design-system](https://github.com/kenilam/Ki.CL-design-system)), for the components, styles and router. React, the router, react-hook-form, i18next and react-i18next are shared singletons, so the module uses Ki.CL's copies.
-- Sessions belong to the host. The module only sends the session cookie, and if its API answers 401 it asks the visitor to reload. Inside Ki.CL, the portfolio's sign-in and Ki.CL's own session handle the rest. Standalone, `src/standalone` starts an anonymous session with one request to `POST /api/session`, which the dev server's api answers by asking Ki.CL-identity for one. The allowance and history follow that session.
+- Sessions belong to the host. The module only sends the session cookie, and if its API answers 401 it asks the visitor to reload. Inside Ki.CL, the portfolio's sign-in and Ki.CL's own session handle the rest. On its own, the page starts an anonymous session with one request to `POST /api/session`, which the page's api answers by asking Ki.CL-identity for one. The allowance and history follow that session.
 - `Server/` is Express. It serves the built remote at its own `/client` and the review API at `/api`, and Ki.CL strips its own prefix before forwarding:
   - `POST /reviews` with `{ kind, text }` returns the review with its located edits.
   - `GET /reviews`, `GET /reviews/:id` and `GET /reviews/allowance` back the history and the counter.
   - `GET /rules` returns the style guide the model edits against. The UI doesn't call it: it names each rule from its own translations.
   - A failed request answers `{ code }`, such as `allowance_used`, and the client has the sentence for each code. A text the model turned away also carries the model's sentence as `message`.
-- The words on screen are in `Client/src/locales/en-US/moonshot.json`, read through i18next as the `moonshot` namespace. Inside Ki.CL they come from Ki.CL-i18n's database, sent there from that file by `make words` and by each deploy, so they can change without a release. Standalone, the file is bundled. The rules' names and guidance are in that file and in `Shared/rules.ts`, because the prompt is the model's and stays in English on the server; a test checks the two match.
-- The server checks the visitor's access token itself, since it isn't behind Ki.CL-api. It reads Ki.CL-identity's record from the registry (`REGISTRY`), fetches the public keys at the record's `jwks` path, and verifies the token's signature and expiry. An unknown key fetches them once more, for a key identity has just rotated.
+- The words on screen are in `Client/src/locales/en-US/moonshot.json`, read through i18next as the `moonshot` namespace. Inside Ki.CL they come from Ki.CL-i18n's database, sent there from that file by `make words` and by each deploy, so they can change without a release. On the page, the file is bundled. The rules' names and guidance are in that file and in `Shared/rules.ts`, because the prompt is the model's and stays in English on the server; a test checks the two match.
+- The server checks the visitor's access token itself, since it isn't behind Ki.CL-api. It fetches Ki.CL-identity's public keys at `/.well-known/jwks.json` under `KICL_IDENTITY_URL` and verifies the token's signature and expiry. An unknown key fetches them once more, for a key identity has just rotated.
 - Each user gets 20 reviews a day, counted in Mongo so a second instance can't get around it. Text is capped at 8,000 characters.
 - Reviews are stored in Ki.CL-core's database (`test` locally, `production` in production), in a `moonshot_reviews` collection beside the API's.
 
@@ -92,4 +92,4 @@ The `Words` step runs `scripts/words.mjs`, which sends `Client/src/locales` to K
 - **Decisions aren't saved.** Reopening a review from the history starts with every edit pending again. Saving them is one more endpoint and a field on the review.
 - **The rules are fixed.** A team would want to add its own, such as house terms or a changelog format. The rules are already data with ids, so this is mostly UI.
 - **Eight eval cases is a start, not a measurement.** I'd grow it from real texts people paste, and track the drop rate per model before changing the prompt or the model.
-- **The allowance is per session.** Every new anonymous session needs Turnstile, but someone who keeps passing it gets 20 more reviews each time. Ki.CL identifies visitors by session only, never by IP. Standalone runs only on your own machine; inside Ki.CL the portfolio's sign-in covers it.
+- **The allowance is per session.** Every new anonymous session needs Turnstile, but someone who keeps passing it gets 20 more reviews each time. Ki.CL identifies visitors by session only, never by IP. The page runs only on your own machine; inside Ki.CL the portfolio's sign-in covers it.

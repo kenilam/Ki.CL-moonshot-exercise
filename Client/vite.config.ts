@@ -91,6 +91,7 @@ export default defineConfig(({ command, mode }) => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
+        manifest: true,
         /*
          * The parts, not a finished route: Ki.CL builds
          * `<Routes>{Introduction}{Compose}{Review}</Routes>` under its portfolio,
@@ -106,7 +107,7 @@ export default defineConfig(({ command, mode }) => {
           design: {
             type: 'module',
             name: 'design',
-            entry: '/design/client/remoteEntry.js',
+            entry: '/design/client/mf-manifest.json',
           },
         },
         // The singletons Ki.CL shares that this module uses, at Ki.CL's versions.

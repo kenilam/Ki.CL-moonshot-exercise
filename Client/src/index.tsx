@@ -21,6 +21,8 @@ const mount = async () => {
   await ready;
 
   if (appRoot) {
+    appRoot.removeAttribute('aria-busy');
+
     ReactDOM.createRoot(appRoot).render(
       <StrictMode>
         <App />

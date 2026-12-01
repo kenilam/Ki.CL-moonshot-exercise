@@ -1,6 +1,3 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { locate } from '@/review/locate';
 import { MODEL, propose } from '@/review/model';
 import type { Edit } from 'moonshot/shared/review';
@@ -13,9 +10,7 @@ import { CASES, type Case } from './cases';
  */
 
 try {
-  process.loadEnvFile(
-    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.env')
-  );
+  process.loadEnvFile('.env');
 } catch {
   // ANTHROPIC_API_KEY may already be in the environment.
 }

@@ -1,7 +1,6 @@
 import * as environment from './environment';
 
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import express from 'express';
 
@@ -14,9 +13,7 @@ import { MAX_LENGTH } from 'moonshot/shared/review';
 import { RULES } from 'moonshot/shared/rules';
 import { createStore } from './store';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
-const DIST = path.resolve(root, 'Client/dist');
+const DIST = path.resolve('Client/dist');
 
 // Serves the built remote and the editor's API at the service's own root; Ki.CL strips its own prefix before forwarding.
 

@@ -11,10 +11,7 @@ import { RULES } from 'moonshot/shared/rules';
  * words for, or when a rule's text changes in one place only.
  */
 const copy: Record<string, unknown> = JSON.parse(
-  readFileSync(
-    new URL('../Client/src/locales/en-US/moonshot.json', import.meta.url),
-    'utf8'
-  )
+  readFileSync('Client/src/locales/en-US/moonshot.json', 'utf8')
 );
 
 test('every rule reads the same in the client as in the prompt', () => {

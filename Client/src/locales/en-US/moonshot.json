@@ -143,7 +143,6 @@
   "rule_no-repetition": "Say it once",
   "session_cookies": "Allow cookies for this site, then try again.",
   "session_failed": "Could not start a session",
-  "session_retry": "Reload to try again.",
   "status_reviewing": "Reviewing",
   "step_decide": "Accept or reject each edit, then copy the result.",
   "step_paste": "Paste the text and select Review.",

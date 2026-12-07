@@ -7,7 +7,7 @@ import { Route, Router } from 'design/router';
 import { useResponsive } from 'design/hooks';
 
 // Session
-import { Session } from './session';
+import { Session, checkSession } from './session';
 
 // Partials
 import { Header } from './header';
@@ -32,10 +32,9 @@ const App: React.FunctionComponent = () => {
   return (
     <>
       <Header />
-      {/* `Session` starts the anonymous session. */}
       <Session>
         <Router>
-          <Route path='/' element={<Portfolio />}>
+          <Route path='/' protectedBy={checkSession} element={<Portfolio />}>
             {Introduction}
             {Compose}
             {Review}

@@ -1,51 +1,67 @@
-import React from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 
-// Components
-import { Layout, Spinner } from 'design/components';
+// Constants
+import { SESSION_ENDED } from 'moonshot/constants';
 
-// Status
-import { Status500 } from 'design/status';
+import { Words } from './words';
 
-// Hooks
-import { useTranslation } from 'design/hooks';
-import { useSession } from './use-session';
+/** The API sets `aud` (anon or user) beside the httpOnly session cookies. */
+const hasSession = () => {
+  return /(?:^|;\s*)aud=(anon|user)(?:;|$)/.test(document.cookie);
+};
+
+/** Resolves once the browser holds a session, or with the words for a 401 over the page. */
+const checkSession = async () => {
+  const refusal = {
+    title: <Words context='failed' />,
+    message: <Words context='cookies' />,
+  };
+
+  try {
+    const response = await fetch('/api/session', {
+      credentials: 'include',
+      method: 'POST',
+    });
+
+    return response.ok && hasSession() ? undefined : refusal;
+  } catch (error) {
+    console.error('Session: check failed', error);
+    return refusal;
+  }
+};
 
 /**
- * Starts an anonymous session before rendering its children. Moonshot has no
- * sign-in; the allowance and history follow this session.
+ * When the module's API refuses the session, the page remounts, so the route
+ * checks the session again and the module asks again under it. Once only: a
+ * session the API still refuses straight after (a revoked sign-in whose token
+ * hasn't expired) would loop, so the module's own message stays.
  */
 const Session: React.FunctionComponent<React.PropsWithChildren> = ({
   children,
 }) => {
-  const { t } = useTranslation('moonshot');
-  const stage = useSession();
+  const [mount, setMount] = useState(0);
+  const renewed = useRef(false);
 
-  if (stage === 'failed') {
-    return (
-      <Status500
-        message={t('session', { context: 'retry' })}
-        title={t('session', { context: 'failed' })}
-      />
-    );
-  }
+  useEffect(() => {
+    const ended = () => {
+      if (renewed.current) {
+        return;
+      }
 
-  if (stage === 'ready') {
-    return children;
-  }
+      renewed.current = true;
+      setMount((count) => {
+        return count + 1;
+      });
+    };
 
-  return (
-    // One full-screen box, so the spinner centres on the page.
-    <Layout
-      alignContent='center'
-      justifyContent='center'
-      justifyItems='center'
-      fullScreen
-    >
-      <main>
-        <Spinner in />
-      </main>
-    </Layout>
-  );
+    addEventListener(SESSION_ENDED, ended);
+
+    return () => {
+      removeEventListener(SESSION_ENDED, ended);
+    };
+  }, []);
+
+  return <Fragment key={mount}>{children}</Fragment>;
 };
 
-export { Session };
+export { Session, checkSession };

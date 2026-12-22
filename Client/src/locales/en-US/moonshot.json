@@ -16,7 +16,7 @@
   "diagram": {
     "services": {
       "description": "The browser loads the moonshot remote through Ki.CL’s server, or through the dev proxy when it runs alone. That server forwards /design to the design system, /api to Ki.CL-api and /moonshot to the moonshot server. The moonshot server verifies the session with Ki.CL-identity’s public keys, asks Claude for the edits and stores reviews in MongoDB.",
-      "line_back": "/api · sessions",
+      "line_back": "/api",
       "line_browser": "moonshot remote",
       "line_model": "edits as structured output",
       "line_server": "or the dev proxy",

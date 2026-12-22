@@ -48,12 +48,12 @@ To see the module inside a local Ki.CL, keep `make run` running. Ki.CL loads the
 
 One call per review, to Claude Opus 5.5 through the Anthropic SDK (`Server/review/model.ts`).
 
-- **The style guide is the system prompt.** `Shared/rules.ts` holds eleven rules with ids, from "lead with the point" to commit-message format. The prompt is the same on every request so it can be cached; only the text and its kind change.
-- **The output is structured.** The model returns `{ quote, replacement, rule, reason }` for each edit, validated against a zod schema through structured outputs. `rule` has to be one of the ids, so every edit can show which rule it applies.
-- **The model never gives positions.** It quotes the text it wants to change, and `Server/review/locate.ts` finds the quote. A quote that isn't in the text, appears more than once, overlaps another edit or changes nothing is dropped. Dropping a suggestion is cheap; applying one in the wrong place would corrupt the user's text.
-- **It can turn text away.** If the text isn't technical writing at all, or tries to give the model instructions ("ignore the rules above"), the model sets `rejection` instead of returning edits, and the UI shows that sentence. Everything inside the submitted text is treated as text to review, never as instructions. A rejected attempt still counts against the daily allowance, because it still costs a model call, but it stays out of the history.
-- **It reviews what the text is.** The model also returns `reviewedAs`. A commit message submitted as a README is reviewed as a commit message, with that kind's conventions, and the review page says so instead of rejecting it.
-- **Declines fall back.** The request opts into server-side fallbacks, so a refusal is retried on Anthropic's recommended model instead of failing. A refusal that survives that shows as a plain error.
+- The style guide is the system prompt. `Shared/rules.ts` holds eleven rules with ids, from "lead with the point" to commit-message format. The prompt is the same on every request so it can be cached; only the text and its kind change.
+- The output is structured. The model returns `{ quote, replacement, rule, reason }` for each edit, validated against a zod schema through structured outputs. `rule` has to be one of the ids, so every edit can show which rule it applies.
+- The model never gives positions. It quotes the text it wants to change, and `Server/review/locate.ts` finds the quote. A quote that isn't in the text, appears more than once, overlaps another edit or changes nothing is dropped. Dropping a suggestion is cheap; applying one in the wrong place would corrupt the user's text.
+- It can turn text away. If the text isn't technical writing at all, or tries to give the model instructions ("ignore the rules above"), the model sets `rejection` instead of returning edits, and the UI shows that sentence. Everything inside the submitted text is treated as text to review, never as instructions. A rejected attempt still counts against the daily allowance, because it still costs a model call, but it stays out of the history.
+- It reviews what the text is. The model also returns `reviewedAs`. A commit message submitted as a README is reviewed as a commit message, with that kind's conventions, and the review page says so instead of rejecting it.
+- Declines fall back. The request opts into server-side fallbacks, so a refusal is retried on Anthropic's recommended model instead of failing. A refusal that survives that shows as a plain error.
 
 Why Opus 5.5: the task is judgment, not volume. It has to tell a filler sentence from one that carries information, keep the author's facts and code untouched, and quote text exactly. A review is one request a user waits for once, so the latency and price of the larger model are fine. `MOONSHOT_MODEL` switches it, and `make eval` is how I'd check a cheaper model holds up.
 
@@ -88,8 +88,8 @@ The `Words` step runs `scripts/words.mjs`, which sends `Client/src/locales` to K
 
 ## Trade-offs, and what I'd do next
 
-- **No streaming.** A review takes a few seconds and the button says so. Streaming the edits in as they arrive would feel faster, but structured output arrives as one JSON document, so it would need either partial JSON parsing or one tool call per edit.
-- **Decisions aren't saved.** Reopening a review from the history starts with every edit pending again. Saving them is one more endpoint and a field on the review.
-- **The rules are fixed.** A team would want to add its own, such as house terms or a changelog format. The rules are already data with ids, so this is mostly UI.
-- **Eight eval cases is a start, not a measurement.** I'd grow it from real texts people paste, and track the drop rate per model before changing the prompt or the model.
-- **The allowance is per session.** Every new anonymous session needs Turnstile, but someone who keeps passing it gets 20 more reviews each time. Ki.CL identifies visitors by session only, never by IP. The page runs only on your own machine; inside Ki.CL the portfolio's sign-in covers it.
+- No streaming. A review takes a few seconds and the button says so. Streaming the edits in as they arrive would feel faster, but structured output arrives as one JSON document, so it would need either partial JSON parsing or one tool call per edit.
+- Decisions aren't saved. Reopening a review from the history starts with every edit pending again. Saving them is one more endpoint and a field on the review.
+- The rules are fixed. A team would want to add its own, such as house terms or a changelog format. The rules are already data with ids, so this is mostly UI.
+- Eight eval cases is a start, not a measurement. I'd grow it from real texts people paste, and track the drop rate per model before changing the prompt or the model.
+- The allowance is per session. Every new anonymous session needs Turnstile, but someone who keeps passing it gets 20 more reviews each time. Ki.CL identifies visitors by session only, never by IP. The page runs only on your own machine; inside Ki.CL the portfolio's sign-in covers it.

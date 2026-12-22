@@ -104,16 +104,6 @@ const services = (t: TFunction<'moonshot'>): DiagramSpec => {
         ],
       },
       {
-        dashed: true,
-        label: 'kicl_me',
-        lx: 470,
-        ly: 225,
-        points: [
-          [460, 250],
-          [460, 195],
-        ],
-      },
-      {
         points: [
           [540, 270],
           [570, 270],

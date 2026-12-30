@@ -69,7 +69,10 @@ class MongoStore implements Store {
         .db('admin')
         .command(
           { ping: 1 },
-          { readPreference: 'primary', timeoutMS: PING_TIMEOUT_MS }
+          {
+            readPreference: 'primary',
+            signal: AbortSignal.timeout(PING_TIMEOUT_MS),
+          }
         );
 
       return true;

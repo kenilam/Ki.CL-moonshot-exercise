@@ -20,7 +20,7 @@
     "react-icons": "5.7.0",
     "react-router-dom": "7.18.2",
     "rxjs": "7.8.2",
-    "valibot": "1.4.2"
+    "valibot": "1.6.0"
   },
   "devDependencies": {
     "@graphql-hive/gateway-runtime": "^2.14.2",

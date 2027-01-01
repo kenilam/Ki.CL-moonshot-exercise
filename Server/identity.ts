@@ -58,7 +58,7 @@ async function verify(token: string, refresh: boolean): Promise<string | null> {
 
   try {
     const { payload } = await jwtVerify(token, jwks, {
-      algorithms: ['EdDSA'],
+      algorithms: ['ES384'],
       typ: 'at+jwt',
       requiredClaims: ['sub', 'iat', 'exp'],
     });
